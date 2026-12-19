@@ -1,0 +1,98 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:zstify/app.dart';
+import 'package:zstify/pages/compress_tab.dart';
+import 'package:zstify/services/history_controller.dart';
+import 'package:zstify/services/settings_controller.dart';
+import 'package:zstify/services/task_controller.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('dev.zstify.app/progress'),
+      (call) async => null,
+    );
+  });
+
+  Future<(SettingsController, HistoryController, TaskController)> createControllers() async {
+    final settings = SettingsController();
+    final history = HistoryController();
+    await settings.load();
+    await history.load();
+    final task = TaskController();
+    return (settings, history, task);
+  }
+
+  testWidgets('all four tabs render on a phone-sized screen', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+
+    final (settings, history, task) = await createControllers();
+    await tester.pumpWidget(ZstifyApp(settings: settings, history: history, task: task));
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(tester.takeException(), isNull);
+    expect(find.text('Zstify'), findsWidgets);
+
+    await tester.tap(find.text('解压'));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(tester.takeException(), isNull);
+    expect(find.text('解压归档'), findsOneWidget);
+
+    await tester.tap(find.text('记录'));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(tester.takeException(), isNull);
+    expect(find.text('操作记录'), findsOneWidget);
+
+    await tester.tap(find.text('外观'));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(tester.takeException(), isNull);
+    expect(find.text('外观与主题'), findsOneWidget);
+    expect(find.text('背景图'), findsWidgets);
+  });
+
+  testWidgets('tab state survives switching back and forth', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+
+    final (settings, history, task) = await createControllers();
+    await tester.pumpWidget(ZstifyApp(settings: settings, history: history, task: task));
+    await tester.pump(const Duration(milliseconds: 600));
+
+    final before = tester.state(find.byType(CompressTab, skipOffstage: false));
+    await tester.tap(find.text('解压'));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(find.text('记录'));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(find.text('压缩'));
+    await tester.pump(const Duration(milliseconds: 400));
+
+    final after = tester.state(find.byType(CompressTab, skipOffstage: false));
+    expect(identical(before, after), isTrue);
+  });
+
+  testWidgets('appearance tab renders in dark mode with a custom seed', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+
+    final (settings, history, task) = await createControllers();
+    await settings.setThemeMode(ThemeMode.dark);
+    await settings.setPresetIndex(4);
+    await tester.pumpWidget(ZstifyApp(settings: settings, history: history, task: task));
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('外观'));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(tester.takeException(), isNull);
+    expect(find.text('深色模式'), findsOneWidget);
+  });
+}
