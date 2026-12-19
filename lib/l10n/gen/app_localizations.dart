@@ -97,6 +97,7 @@ abstract class AppLocalizations {
     Locale('en'),
     Locale('ja'),
     Locale('ko'),
+    Locale('zh', 'MS'),
   ];
 
   /// No description provided for @navCompress.
@@ -1400,6 +1401,12 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'한국어'**
   String get appearanceLangKorean;
+
+  /// No description provided for @appearanceLangMicrosoft.
+  ///
+  /// In zh, this message translates to:
+  /// **'微软式中文'**
+  String get appearanceLangMicrosoft;
 
   /// No description provided for @colorSourceMonet.
   ///
@@ -3358,6 +3365,18 @@ class _AppLocalizationsDelegate
 }
 
 AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when language+country codes are specified.
+  switch (locale.languageCode) {
+    case 'zh':
+      {
+        switch (locale.countryCode) {
+          case 'MS':
+            return AppLocalizationsZhMs();
+        }
+        break;
+      }
+  }
+
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
     case 'en':

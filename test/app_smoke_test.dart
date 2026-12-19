@@ -123,5 +123,11 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
     expect(find.text('압축'), findsOneWidget);
     expect(find.text('압축 풀기'), findsOneWidget);
+
+    await settings.setLanguageCode('zh_MS');
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(tester.takeException(), isNull);
+    expect(find.text('紧缩'), findsOneWidget);
+    expect(find.text('榨取'), findsOneWidget);
   });
 }

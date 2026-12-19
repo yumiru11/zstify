@@ -714,6 +714,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get appearanceLangKorean => '한국어';
 
   @override
+  String get appearanceLangMicrosoft => '마이크로소프트식 중국어';
+
+  @override
   String get colorSourceMonet => '배경에서 추출';
 
   @override

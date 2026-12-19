@@ -217,6 +217,7 @@
   "appearanceLangEnglish": "English",
   "appearanceLangJapanese": "日本語",
   "appearanceLangKorean": "한국어",
+  "appearanceLangMicrosoft": "Microsoft-style Chinese",
   "colorSourceMonet": "From wallpaper",
   "colorSourceMonetDesc": "Monet extracts theme colors from your wallpaper",
   "colorSourcePreset": "Presets",

@@ -57,9 +57,14 @@ class SettingsController extends ChangeNotifier {
 
   /// Language chosen in settings; `null` follows the system locale.
   String? get languageCode => _languageCode;
-  Locale? get localeOverride => _languageCode == null ? null : Locale(_languageCode!);
+  Locale? get localeOverride {
+    final code = _languageCode;
+    if (code == null) return null;
+    final parts = code.split('_');
+    return parts.length == 2 ? Locale(parts[0], parts[1]) : Locale(code);
+  }
 
-  static const List<String> supportedLanguageCodes = ['zh', 'en', 'ja', 'ko'];
+  static const List<String> supportedLanguageCodes = ['zh', 'en', 'ja', 'ko', 'zh_MS'];
   String? get lastPickerPath => _lastPickerPath;
 
   Color get presetColor => kSeedPresets[_presetIndex.clamp(0, kSeedPresets.length - 1)].color;

@@ -217,6 +217,7 @@
   "appearanceLangEnglish": "English",
   "appearanceLangJapanese": "日本語",
   "appearanceLangKorean": "한국어",
+  "appearanceLangMicrosoft": "Microsoft風中国語",
   "colorSourceMonet": "背景から抽出",
   "colorSourceMonetDesc": "Monet アルゴリズムが背景画像からテーマカラーを抽出します",
   "colorSourcePreset": "プリセット",

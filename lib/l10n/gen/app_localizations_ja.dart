@@ -712,6 +712,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get appearanceLangKorean => '한국어';
 
   @override
+  String get appearanceLangMicrosoft => 'Microsoft風中国語';
+
+  @override
   String get colorSourceMonet => '背景から抽出';
 
   @override

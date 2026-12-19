@@ -732,6 +732,7 @@ class _AppearanceTabState extends State<AppearanceTab> {
     final options = <(String?, String)>[
       (null, l10n.appearanceLangSystem),
       ('zh', l10n.appearanceLangChinese),
+      ('zh_MS', l10n.appearanceLangMicrosoft),
       ('en', l10n.appearanceLangEnglish),
       ('ja', l10n.appearanceLangJapanese),
       ('ko', l10n.appearanceLangKorean),

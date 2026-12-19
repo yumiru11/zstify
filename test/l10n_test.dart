@@ -8,17 +8,19 @@ import 'package:zstify/models/models.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  final locales = ['zh', 'en', 'ja', 'ko'];
+  final locales = ['zh', 'en', 'ja', 'ko', 'zh_MS'];
 
-  test('all four locales load and translate the core UI', () async {
+  test('all five locales load and translate the core UI', () async {
     final expected = {
       'zh': ('压缩', '解压', '记录', '外观'),
       'en': ('Compress', 'Extract', 'History', 'Appearance'),
       'ja': ('圧縮', '解凍', '履歴', '外観'),
       'ko': ('압축', '압축 풀기', '기록', '모양'),
+      'zh_MS': ('紧缩', '榨取', '黑历史', '外貌'),
     };
     for (final code in locales) {
-      final l10n = await AppLocalizations.delegate.load(Locale(code));
+      final locale = code == 'zh_MS' ? const Locale('zh', 'MS') : Locale(code);
+      final l10n = await AppLocalizations.delegate.load(locale);
       expect(l10n.localeName, code);
       final nav = expected[code]!;
       expect(l10n.navCompress, nav.$1, reason: '$code navCompress');
@@ -91,7 +93,8 @@ void main() {
 
   test('option labels resolve for every locale', () async {
     for (final code in locales) {
-      final l10n = await AppLocalizations.delegate.load(Locale(code));
+      final locale = code == 'zh_MS' ? const Locale('zh', 'MS') : Locale(code);
+      final l10n = await AppLocalizations.delegate.load(locale);
       for (final preset in kLevelPresets) {
         expect(l10n.levelPresetName(preset.level), isNotEmpty);
         expect(l10n.levelPresetDesc(preset.level), isNotEmpty);

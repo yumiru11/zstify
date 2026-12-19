@@ -792,6 +792,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appearanceLangKorean => '한국어';
 
   @override
+  String get appearanceLangMicrosoft => 'Microsoft-style Chinese';
+
+  @override
   String get colorSourceMonet => 'From wallpaper';
 
   @override

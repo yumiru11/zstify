@@ -380,6 +380,7 @@
   "appearanceLangEnglish": "English",
   "appearanceLangJapanese": "日本語",
   "appearanceLangKorean": "한국어",
+  "appearanceLangMicrosoft": "微软式中文",
   "colorSourceMonet": "背景取色",
   "colorSourceMonetDesc": "Monet 算法从背景图提取主题色",
   "colorSourcePreset": "预设色",
