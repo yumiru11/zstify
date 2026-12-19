@@ -72,9 +72,12 @@ class _AppBackgroundState extends State<AppBackground> {
           );
         }
         return Stack(
-          fit: StackFit.expand,
+          fit: StackFit.passthrough,
           children: [
-            IgnorePointer(child: background),
+            // Positioned.fill keeps the background bounded by whatever size the
+            // child settles on, so this also works inside a scroll view (e.g.
+            // the appearance preview card) where height is unbounded.
+            Positioned.fill(child: IgnorePointer(child: background)),
             widget.child,
           ],
         );
