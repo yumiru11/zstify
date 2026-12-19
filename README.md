@@ -19,3 +19,5 @@ flutter build apk --release --split-per-abi
 ## 许可
 
 [GPL-2.0](LICENSE)
+
+本项目由AI生成。
