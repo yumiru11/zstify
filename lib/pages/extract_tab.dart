@@ -3,6 +3,7 @@ import 'package:material_symbols_icons/symbols.dart';
 
 import '../core/formatters.dart';
 import '../core/layout.dart';
+import '../l10n/l10n.dart';
 import '../models/models.dart';
 import '../services/app_scope.dart';
 import '../services/native_service.dart';
@@ -41,18 +42,18 @@ class _ExtractTabState extends State<ExtractTab> {
     if (_picking) return;
     setState(() => _picking = true);
     try {
-      final picked = await pickFilesSmart(context, multiple: true, title: '选择归档');
+      final picked = await pickFilesSmart(context, multiple: true, title: context.l10n.extractPickArchivesTitle);
       if (!mounted) return;
       if (picked.isEmpty) return;
       final existing = _archives.map((e) => e.uri).toSet();
       final fresh = picked.where((e) => existing.add(e.uri)).toList(growable: false);
       if (fresh.isEmpty) {
-        _toast('这些归档已经在列表中了');
+        _toast(context.l10n.extractAlreadyListed);
         return;
       }
       setState(() => _archives.addAll(fresh));
     } on NativeException catch (e) {
-      _toast(e.message);
+      _toast(localizeNativeError(context.l10n, e.message));
     } finally {
       if (mounted) setState(() => _picking = false);
     }
@@ -68,24 +69,25 @@ class _ExtractTabState extends State<ExtractTab> {
 
   Future<void> _pickDictionary() async {
     try {
-      final picked = await pickFilesSmart(context, multiple: false, title: '选择字典');
+      final picked = await pickFilesSmart(context, multiple: false, title: context.l10n.extractPickDictionaryTitle);
       if (!mounted) return;
       if (picked.isEmpty) return;
       final item = picked.first;
       setState(() => _options = _options.copyWith(dictionaryUri: item.uri, dictionaryName: item.name));
     } on NativeException catch (e) {
-      _toast(e.message);
+      _toast(localizeNativeError(context.l10n, e.message));
     }
   }
 
   Future<void> _chooseOutput() async {
     final settings = AppScope.of(context).settings;
     try {
-      final dir = await pickDirectorySmart(context, title: '选择解压位置');
+      final dir = await pickDirectorySmart(context, title: context.l10n.extractPickOutputTitle);
       if (dir == null) return;
       await settings.setOutputTree(uri: dir.uri, name: dir.name);
     } on NativeException catch (e) {
-      _toast(e.message);
+      if (!mounted) return;
+      _toast(localizeNativeError(context.l10n, e.message));
     }
   }
 
@@ -105,7 +107,7 @@ class _ExtractTabState extends State<ExtractTab> {
     if (_archives.isEmpty) return;
     final scope = AppScope.of(context);
     if (scope.task.active) {
-      _toast('已有任务正在进行，请稍候');
+      _toast(context.l10n.compressBusy);
       return;
     }
     final task = scope.task;
@@ -127,11 +129,12 @@ class _ExtractTabState extends State<ExtractTab> {
     } on NativeException catch (e) {
       await sheetFuture;
       if (!mounted) return;
-      _toast(e.isCancelled ? '已取消解压' : e.message);
+      final l10n = context.l10n;
+      _toast(e.isCancelled ? l10n.extractCancelled : localizeNativeError(l10n, e.message));
     } catch (e) {
       await sheetFuture;
       if (!mounted) return;
-      _toast('解压失败：$e');
+      _toast(context.l10n.extractFailed('$e'));
     }
   }
 
@@ -141,6 +144,7 @@ class _ExtractTabState extends State<ExtractTab> {
     final scheme = theme.colorScheme;
     final settings = AppScope.of(context).settings;
     final task = AppScope.of(context).task;
+    final l10n = context.l10n;
     final hasAction = _archives.isNotEmpty;
     return Stack(
       children: [
@@ -150,12 +154,12 @@ class _ExtractTabState extends State<ExtractTab> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               TabHeader(
-                title: '解压归档',
-                subtitle: 'Zstandard 单文件与 TAR 归档',
+                title: l10n.extractTitle,
+                subtitle: l10n.extractSubtitle,
                 trailing: IconButton.filledTonal(
                   onPressed: widget.onOpenAppearance,
                   icon: const SymIcon(Symbols.palette_rounded, size: 22),
-                  tooltip: '外观与主题',
+                  tooltip: l10n.commonAppearanceTooltip,
                 ),
               ),
               const SizedBox(height: 16),
@@ -187,6 +191,7 @@ class _ExtractTabState extends State<ExtractTab> {
   }
 
   Widget _buildEmptyQueue(ThemeData theme, ColorScheme scheme) {
+    final l10n = context.l10n;
     return Column(
       children: [
         const SizedBox(height: 6),
@@ -199,13 +204,13 @@ class _ExtractTabState extends State<ExtractTab> {
         ),
         const SizedBox(height: 16),
         Text(
-          '打开 .zst 或 .tar.zst 归档',
+          l10n.extractEmptyTitle,
           textAlign: TextAlign.center,
           style: theme.textTheme.titleLargeEmphasized!.copyWith(fontWeight: FontWeight.w700, color: scheme.onSurface),
         ),
         const SizedBox(height: 6),
         Text(
-          '支持 .zst 与 .tar.zst，可一次解压多个',
+          l10n.extractEmptyBody,
           textAlign: TextAlign.center,
           style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant, height: 1.45),
         ),
@@ -215,7 +220,7 @@ class _ExtractTabState extends State<ExtractTab> {
           child: FilledButton.tonalIcon(
             onPressed: _picking ? null : _pickArchives,
             icon: const SymIcon(Symbols.folder_zip_rounded, size: 20),
-            label: const Text('选择归档'),
+            label: Text(l10n.extractPickArchivesTitle),
           ),
         ),
       ],
@@ -223,6 +228,7 @@ class _ExtractTabState extends State<ExtractTab> {
   }
 
   Widget _buildArchiveList(ThemeData theme, ColorScheme scheme) {
+    final l10n = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -230,7 +236,7 @@ class _ExtractTabState extends State<ExtractTab> {
           children: [
             Expanded(
               child: Text(
-                '待解压归档',
+                l10n.extractQueueTitle,
                 style: theme.textTheme.titleMediumEmphasized!.copyWith(
                   fontWeight: FontWeight.w700,
                   color: scheme.onSurface,
@@ -238,13 +244,13 @@ class _ExtractTabState extends State<ExtractTab> {
               ),
             ),
             Text(
-              '${_archives.length} 个',
+              l10n.extractArchiveCount(_archives.length),
               style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant, fontWeight: FontWeight.w600),
             ),
             TextButton(
               onPressed: _clearAll,
               style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
-              child: const Text('清空'),
+              child: Text(l10n.commonClear),
             ),
           ],
         ),
@@ -256,7 +262,7 @@ class _ExtractTabState extends State<ExtractTab> {
           child: OutlinedButton.icon(
             onPressed: _picking ? null : _pickArchives,
             icon: const SymIcon(Symbols.note_add_rounded, size: 18),
-            label: const Text('添加归档'),
+            label: Text(l10n.extractAddArchive),
           ),
         ),
         const SizedBox(height: 12),
@@ -270,7 +276,7 @@ class _ExtractTabState extends State<ExtractTab> {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                '轻点归档可查看归档结构、文件内容与解压预览',
+                l10n.extractTapHint,
                 style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant, height: 1.4),
               ),
             ),
@@ -281,6 +287,7 @@ class _ExtractTabState extends State<ExtractTab> {
   }
 
   Widget _buildArchiveRow(PickedItem item, ThemeData theme, ColorScheme scheme) {
+    final l10n = context.l10n;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Material(
@@ -325,7 +332,7 @@ class _ExtractTabState extends State<ExtractTab> {
                 IconButton(
                   onPressed: () => _removeArchive(item),
                   icon: const SymIcon(Symbols.close_rounded, size: 20),
-                  tooltip: '移除',
+                  tooltip: l10n.commonRemove,
                 ),
               ],
             ),
@@ -336,13 +343,14 @@ class _ExtractTabState extends State<ExtractTab> {
   }
 
   Widget _buildOptionsCard(ThemeData theme, ColorScheme scheme, SettingsController settings) {
+    final l10n = context.l10n;
     return M3Card(
       padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            '解压选项',
+            l10n.extractOptionsTitle,
             style: theme.textTheme.titleMediumEmphasized!.copyWith(
               fontWeight: FontWeight.w700,
               color: scheme.onSurface,
@@ -350,7 +358,7 @@ class _ExtractTabState extends State<ExtractTab> {
           ),
           const SizedBox(height: 12),
           Text(
-            '同名文件处理',
+            l10n.extractConflictLabel,
             style: theme.textTheme.labelLarge?.copyWith(color: scheme.onSurfaceVariant, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 8),
@@ -361,7 +369,7 @@ class _ExtractTabState extends State<ExtractTab> {
               for (final option in kConflictOptions)
                 ChoiceChip(
                   avatar: SymIcon(option.icon, size: 17),
-                  label: Text(option.label),
+                  label: Text(l10n.conflictName(option.value)),
                   selected: _options.conflict == option.value,
                   onSelected: (_) => setState(() => _options = _options.copyWith(conflict: option.value)),
                 ),
@@ -369,7 +377,7 @@ class _ExtractTabState extends State<ExtractTab> {
           ),
           const SizedBox(height: 8),
           Text(
-            _options.conflictOption.description,
+            l10n.conflictDesc(_options.conflict),
             style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant, height: 1.4),
           ),
           const SizedBox(height: 14),
@@ -389,12 +397,12 @@ class _ExtractTabState extends State<ExtractTab> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '解压字典',
+                      l10n.extractDictionaryTitle,
                       style: theme.textTheme.labelLarge?.copyWith(color: scheme.onSurface, fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      _options.hasDictionary ? (_options.dictionaryName ?? '已选择字典') : '未使用字典（字典压缩的归档需要）',
+                      _options.hasDictionary ? (_options.dictionaryName ?? l10n.extractDictionarySelected) : l10n.extractDictionaryNone,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
@@ -406,9 +414,9 @@ class _ExtractTabState extends State<ExtractTab> {
                 IconButton(
                   onPressed: () => setState(() => _options = _options.copyWith(clearDictionary: true)),
                   icon: const SymIcon(Symbols.close_rounded, size: 20),
-                  tooltip: '移除字典',
+                  tooltip: l10n.extractRemoveDictionary,
                 ),
-              TextButton(onPressed: _pickDictionary, child: Text(_options.hasDictionary ? '更换' : '选择')),
+              TextButton(onPressed: _pickDictionary, child: Text(_options.hasDictionary ? l10n.commonChange : l10n.commonSelect)),
             ],
           ),
           const SizedBox(height: 12),
@@ -418,8 +426,8 @@ class _ExtractTabState extends State<ExtractTab> {
             animation: settings,
             builder: (context, _) {
               return DestinationRow(
-                label: '解压到',
-                value: settings.outputDisplayName,
+                label: l10n.extractTo,
+                value: settings.outputDisplayName(l10n),
                 onChange: _chooseOutput,
                 onReset: settings.outputTreeUri != null ? _resetOutput : null,
               );
@@ -434,7 +442,7 @@ class _ExtractTabState extends State<ExtractTab> {
     return FilledButton.icon(
       onPressed: _startExtract,
       icon: const SymIcon(Symbols.unarchive_rounded, size: 22),
-      label: const Text('开始解压'),
+      label: Text(context.l10n.extractStart),
       style: FilledButton.styleFrom(
         minimumSize: const Size.fromHeight(kPinnedActionHeight),
         shape: const StadiumBorder(),
@@ -449,7 +457,13 @@ class _ExtractTabState extends State<ExtractTab> {
       children: [
         SymIcon(Symbols.shield_rounded, size: 15, color: scheme.onSurfaceVariant),
         const SizedBox(width: 6),
-        Text('校验和自动验证，不安全条目会被跳过', style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+        Flexible(
+          child: Text(
+            context.l10n.extractSafetyNote,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+          ),
+        ),
       ],
     );
   }

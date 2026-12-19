@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../core/formatters.dart';
+import '../l10n/l10n.dart';
 import '../pages/archive_preview_page.dart';
 import '../services/native_service.dart';
 import '../theme/app_theme.dart';
@@ -34,14 +35,15 @@ class CompressResultSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final l10n = context.l10n;
     final inputBytes = (result['inputBytes'] as num?)?.toInt() ?? 0;
     final outputBytes = (result['outputBytes'] as num?)?.toInt() ?? 0;
     final savedPercent = (result['savedPercent'] as num?)?.toDouble() ?? 0;
     final ratio = (result['ratio'] as num?)?.toDouble() ?? 0;
     final elapsedMs = (result['elapsedMs'] as num?)?.toInt() ?? 0;
     final speed = (result['speedBps'] as num?)?.toDouble() ?? 0;
-    final name = result['name'] as String? ?? '归档';
-    final displayPath = result['displayPath'] as String? ?? '';
+    final name = result['name'] as String? ?? l10n.previewFallbackArchive;
+    final displayPath = l10n.nativePath(result['displayPath'] as String? ?? '');
     final outputUri = result['outputUri'] as String? ?? '';
     final archiveType = result['archiveType'] as String? ?? 'zst';
     final level = (result['level'] as num?)?.toInt() ?? 3;
@@ -76,7 +78,7 @@ class CompressResultSheet extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '压缩完成',
+                        l10n.resultCompressDone,
                         style: theme.textTheme.headlineSmallEmphasized!.copyWith(fontWeight: FontWeight.w800, color: scheme.onSurface),
                       ),
                       const SizedBox(height: 3),
@@ -106,7 +108,7 @@ class CompressResultSheet extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              '压缩比',
+                              l10n.historyMetricRatio,
                               style: theme.textTheme.labelLarge?.copyWith(
                                 color: scheme.onPrimaryContainer.withValues(alpha: 0.78),
                                 fontWeight: FontWeight.w700,
@@ -131,7 +133,7 @@ class CompressResultSheet extends StatelessWidget {
                           borderRadius: BorderRadius.circular(18),
                         ),
                         child: Text(
-                          increased ? '体积增加 ${formatPercent(savedPercent.abs())}' : '节省 ${formatPercent(savedPercent)}',
+                          increased ? l10n.resultGrew(formatPercent(savedPercent.abs())) : l10n.resultSaved(formatPercent(savedPercent)),
                           style: theme.textTheme.titleSmallEmphasized!.copyWith(
                             color: scheme.onPrimaryContainer,
                             fontWeight: FontWeight.w800,
@@ -157,8 +159,8 @@ class CompressResultSheet extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Expanded(child: _MetricTile(label: '原始大小', value: formatBytes(inputBytes), icon: Symbols.inventory_2_rounded)),
-                      Expanded(child: _MetricTile(label: '压缩后', value: formatBytes(outputBytes), icon: Symbols.compress_rounded)),
+                      Expanded(child: _MetricTile(label: l10n.resultOriginalSize, value: formatBytes(inputBytes), icon: Symbols.inventory_2_rounded)),
+                      Expanded(child: _MetricTile(label: l10n.resultCompressed, value: formatBytes(outputBytes), icon: Symbols.compress_rounded)),
                     ],
                   ),
                   Padding(
@@ -167,8 +169,8 @@ class CompressResultSheet extends StatelessWidget {
                   ),
                   Row(
                     children: [
-                      Expanded(child: _MetricTile(label: '用时', value: formatDuration(elapsedMs), icon: Symbols.timer_rounded)),
-                      Expanded(child: _MetricTile(label: '平均速度', value: formatSpeed(speed), icon: Symbols.speed_rounded)),
+                      Expanded(child: _MetricTile(label: l10n.resultElapsed, value: formatDuration(elapsedMs, l10n), icon: Symbols.timer_rounded)),
+                      Expanded(child: _MetricTile(label: l10n.resultAvgSpeed, value: formatSpeed(speed), icon: Symbols.speed_rounded)),
                     ],
                   ),
                 ],
@@ -181,7 +183,7 @@ class CompressResultSheet extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '归档信息',
+                    l10n.resultArchiveInfo,
                     style: theme.textTheme.titleSmallEmphasized!.copyWith(fontWeight: FontWeight.w800, color: scheme.onSurface),
                   ),
                   const SizedBox(height: 12),
@@ -189,14 +191,14 @@ class CompressResultSheet extends StatelessWidget {
                     spacing: 8,
                     runSpacing: 8,
                     children: [
-                      TonePill(label: isTar ? 'TAR + Zstandard' : 'Zstandard 单文件', icon: Symbols.folder_zip_rounded, dense: true),
-                      TonePill(label: '等级 $level', icon: Symbols.tune_rounded, dense: true, background: scheme.tertiaryContainer, foreground: scheme.onTertiaryContainer),
-                      TonePill(label: '校验和${checksum ? '开' : '关'}', icon: Symbols.verified_rounded, dense: true, background: scheme.surfaceContainerHighest, foreground: scheme.onSurfaceVariant),
-                      TonePill(label: '线程 $threads', icon: Symbols.memory_rounded, dense: true, background: scheme.surfaceContainerHighest, foreground: scheme.onSurfaceVariant),
-                      if (ldm) TonePill(label: 'LDM', icon: Symbols.layers_rounded, dense: true, background: scheme.surfaceContainerHighest, foreground: scheme.onSurfaceVariant),
-                      if (hasDict) TonePill(label: '字典', icon: Symbols.menu_book_rounded, dense: true, background: scheme.surfaceContainerHighest, foreground: scheme.onSurfaceVariant),
-                      if (isTar) TonePill(label: '$fileCount 文件 · $dirCount 目录', dense: true, background: scheme.surfaceContainerHighest, foreground: scheme.onSurfaceVariant),
-                      if (!isTar) TonePill(label: '单帧流式压缩', dense: true, background: scheme.surfaceContainerHighest, foreground: scheme.onSurfaceVariant),
+                      TonePill(label: isTar ? 'TAR + Zstandard' : l10n.previewZstdSingle, icon: Symbols.folder_zip_rounded, dense: true),
+                      TonePill(label: l10n.resultLevel(level), icon: Symbols.tune_rounded, dense: true, background: scheme.tertiaryContainer, foreground: scheme.onTertiaryContainer),
+                      TonePill(label: checksum ? l10n.commonChecksumOn : l10n.commonChecksumOff, icon: Symbols.verified_rounded, dense: true, background: scheme.surfaceContainerHighest, foreground: scheme.onSurfaceVariant),
+                      TonePill(label: l10n.advThreadsValue(threads), icon: Symbols.memory_rounded, dense: true, background: scheme.surfaceContainerHighest, foreground: scheme.onSurfaceVariant),
+                      if (ldm) TonePill(label: l10n.commonLdm, icon: Symbols.layers_rounded, dense: true, background: scheme.surfaceContainerHighest, foreground: scheme.onSurfaceVariant),
+                      if (hasDict) TonePill(label: l10n.commonDictionary, icon: Symbols.menu_book_rounded, dense: true, background: scheme.surfaceContainerHighest, foreground: scheme.onSurfaceVariant),
+                      if (isTar) TonePill(label: l10n.resultFilesDirs(fileCount, dirCount), dense: true, background: scheme.surfaceContainerHighest, foreground: scheme.onSurfaceVariant),
+                      if (!isTar) TonePill(label: l10n.resultSingleFrame, dense: true, background: scheme.surfaceContainerHighest, foreground: scheme.onSurfaceVariant),
                     ],
                   ),
                   const SizedBox(height: 14),
@@ -214,7 +216,7 @@ class CompressResultSheet extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text('保存位置', style: theme.textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant, fontWeight: FontWeight.w600)),
+                              Text(l10n.resultSavedLocation, style: theme.textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant, fontWeight: FontWeight.w600)),
                               const SizedBox(height: 2),
                               Text(
                                 displayPath,
@@ -226,10 +228,10 @@ class CompressResultSheet extends StatelessWidget {
                           ),
                         ),
                         IconButton(
-                          tooltip: '复制路径',
+                          tooltip: l10n.historyCopyPath,
                           onPressed: () async {
                             await Clipboard.setData(ClipboardData(text: displayPath));
-                            if (context.mounted) _toast(context, '已复制保存路径');
+                            if (context.mounted) _toast(context, l10n.resultCopiedPath);
                           },
                           icon: const SymIcon(Symbols.content_copy_rounded, size: 19),
                         ),
@@ -252,7 +254,7 @@ class CompressResultSheet extends StatelessWidget {
                             );
                           },
                     icon: const SymIcon(Symbols.visibility_rounded, size: 20),
-                    label: const Text('预览归档'),
+                    label: Text(l10n.historyPreviewArchive),
                     style: const ButtonStyle(minimumSize: WidgetStatePropertyAll(Size.fromHeight(54))),
                   ),
                 ),
@@ -262,11 +264,11 @@ class CompressResultSheet extends StatelessWidget {
                     onPressed: outputUri.isEmpty
                         ? null
                         : () async {
-                            final ok = await NativeService.instance.shareFile(uri: outputUri, mime: mimeFromName(name), title: '分享 $name');
-                            if (!ok && context.mounted) _toast(context, '没有可用于分享的应用');
+                            final ok = await NativeService.instance.shareFile(uri: outputUri, mime: mimeFromName(name), title: l10n.historyShareTitle(name));
+                            if (!ok && context.mounted) _toast(context, l10n.previewNoShareApp);
                           },
                     icon: const SymIcon(Symbols.share_rounded, size: 20),
-                    label: const Text('分享'),
+                    label: Text(l10n.commonShare),
                     style: const ButtonStyle(minimumSize: WidgetStatePropertyAll(Size.fromHeight(54))),
                   ),
                 ),
@@ -275,7 +277,7 @@ class CompressResultSheet extends StatelessWidget {
             const SizedBox(height: 8),
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('完成'),
+              child: Text(l10n.commonDone),
             ),
           ],
         ),
@@ -308,6 +310,7 @@ class ExtractResultSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final l10n = context.l10n;
     final rawOutputs = result['outputs'] as List<Object?>? ?? const [];
     final outputs = rawOutputs.whereType<Map<Object?, Object?>>().toList(growable: false);
     final files = (result['filesExtracted'] as num?)?.toInt() ?? 0;
@@ -317,7 +320,7 @@ class ExtractResultSheet extends StatelessWidget {
     final archives = (result['archivesExtracted'] as num?)?.toInt() ?? 0;
     final skippedArchives = (result['skippedArchives'] as num?)?.toInt() ?? 0;
     final skippedEntries = (result['skippedEntries'] as num?)?.toInt() ?? 0;
-    final firstPath = outputs.isNotEmpty ? (outputs.first['displayPath'] as String? ?? '') : '';
+    final firstPath = outputs.isNotEmpty ? l10n.nativePath(outputs.first['displayPath'] as String? ?? '') : '';
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.9),
       child: SingleChildScrollView(
@@ -340,12 +343,12 @@ class ExtractResultSheet extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '解压完成',
+                        l10n.resultExtractDone,
                         style: theme.textTheme.headlineSmallEmphasized!.copyWith(fontWeight: FontWeight.w800, color: scheme.onSurface),
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        firstPath.isEmpty ? '文件已解压' : '已解压到 $firstPath',
+                        firstPath.isEmpty ? l10n.resultFilesExtracted : l10n.resultExtractedTo(firstPath),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant, fontWeight: FontWeight.w500),
@@ -362,8 +365,8 @@ class ExtractResultSheet extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Expanded(child: _MetricTile(label: '解压文件', value: '$files 个', icon: Symbols.description_rounded)),
-                      Expanded(child: _MetricTile(label: '解压后大小', value: formatBytes(bytes), icon: Symbols.inventory_2_rounded)),
+                      Expanded(child: _MetricTile(label: l10n.resultExtractedFiles, value: l10n.resultFilesCount(files), icon: Symbols.description_rounded)),
+                      Expanded(child: _MetricTile(label: l10n.resultExtractedSize, value: formatBytes(bytes), icon: Symbols.inventory_2_rounded)),
                     ],
                   ),
                   Padding(
@@ -372,8 +375,8 @@ class ExtractResultSheet extends StatelessWidget {
                   ),
                   Row(
                     children: [
-                      Expanded(child: _MetricTile(label: '归档大小', value: formatBytes(compressed), icon: Symbols.folder_zip_rounded)),
-                      Expanded(child: _MetricTile(label: '用时', value: formatDuration(elapsed), icon: Symbols.timer_rounded)),
+                      Expanded(child: _MetricTile(label: l10n.resultArchiveSize, value: formatBytes(compressed), icon: Symbols.folder_zip_rounded)),
+                      Expanded(child: _MetricTile(label: l10n.resultElapsed, value: formatDuration(elapsed, l10n), icon: Symbols.timer_rounded)),
                     ],
                   ),
                 ],
@@ -394,9 +397,9 @@ class ExtractResultSheet extends StatelessWidget {
                     Expanded(
                       child: Text(
                         [
-                          if (skippedArchives > 0) '按策略跳过 $skippedArchives 个归档',
-                          if (skippedEntries > 0) '跳过 $skippedEntries 个同名、不安全或不支持的条目',
-                        ].join('；'),
+                          if (skippedArchives > 0) l10n.resultSkippedArchives(skippedArchives),
+                          if (skippedEntries > 0) l10n.resultSkippedEntries(skippedEntries),
+                        ].join(' · '),
                         style: theme.textTheme.bodySmall?.copyWith(color: scheme.onTertiaryContainer, fontWeight: FontWeight.w600, height: 1.4),
                       ),
                     ),
@@ -406,11 +409,11 @@ class ExtractResultSheet extends StatelessWidget {
             ],
             if (outputs.isNotEmpty) ...[
               const SizedBox(height: 18),
-              SectionHeader(title: '输出内容', subtitle: '$archives 个归档 · ${outputs.length} 个输出位置'),
+              SectionHeader(title: l10n.resultOutputs, subtitle: l10n.resultOutputsSub(archives, outputs.length)),
               const SizedBox(height: 10),
               ...outputs.map((o) {
-                final name = o['name'] as String? ?? '输出';
-                final path = o['displayPath'] as String? ?? '';
+                final name = o['name'] as String? ?? l10n.resultOutputFallback;
+                final path = l10n.nativePath(o['displayPath'] as String? ?? '');
                 final isDir = o['isDirectory'] as bool? ?? false;
                 final uri = o['uri'] as String? ?? '';
                 final outBytes = (o['bytes'] as num?)?.toInt() ?? 0;
@@ -443,7 +446,7 @@ class ExtractResultSheet extends StatelessWidget {
                               Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.titleSmallEmphasized!.copyWith(fontWeight: FontWeight.w800, color: scheme.onSurface)),
                               const SizedBox(height: 2),
                               Text(
-                                isDir ? '$outFiles 个文件 · ${formatBytes(outBytes)} · $path' : '${formatBytes(outBytes)} · $path',
+                                isDir ? l10n.resultOutputDirMeta(outFiles, formatBytes(outBytes), path) : '${formatBytes(outBytes)} · $path',
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant, height: 1.35),
@@ -453,18 +456,18 @@ class ExtractResultSheet extends StatelessWidget {
                         ),
                         if (!isDir && uri.isNotEmpty) ...[
                           IconButton(
-                            tooltip: '打开',
+                            tooltip: l10n.commonOpen,
                             onPressed: () async {
                               final ok = await NativeService.instance.openFile(uri: uri, mime: mimeFromName(name));
-                              if (!ok && context.mounted) _toast(context, '没有可打开此文件的应用');
+                              if (!ok && context.mounted) _toast(context, l10n.historyNoAppOpen);
                             },
                             icon: const SymIcon(Symbols.open_in_new_rounded, size: 20),
                           ),
                           IconButton(
-                            tooltip: '分享',
+                            tooltip: l10n.commonShare,
                             onPressed: () async {
-                              final ok = await NativeService.instance.shareFile(uri: uri, mime: mimeFromName(name), title: '分享 $name');
-                              if (!ok && context.mounted) _toast(context, '没有可用于分享的应用');
+                              final ok = await NativeService.instance.shareFile(uri: uri, mime: mimeFromName(name), title: l10n.historyShareTitle(name));
+                              if (!ok && context.mounted) _toast(context, l10n.previewNoShareApp);
                             },
                             icon: const SymIcon(Symbols.share_rounded, size: 20),
                           ),
@@ -479,7 +482,7 @@ class ExtractResultSheet extends StatelessWidget {
             FilledButton(
               onPressed: () => Navigator.of(context).pop(),
               style: const ButtonStyle(minimumSize: WidgetStatePropertyAll(Size.fromHeight(54))),
-              child: const Text('完成'),
+              child: Text(l10n.commonDone),
             ),
           ],
         ),
@@ -540,11 +543,12 @@ class _SizeBars extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fraction = inputBytes <= 0 ? 0.0 : (outputBytes / inputBytes).clamp(0.04, 1.0);
+    final l10n = context.l10n;
     return Column(
       children: [
-        _bar(context, '原始', inputBytes, 1.0, accent),
+        _bar(context, l10n.resultOriginal, inputBytes, 1.0, accent),
         const SizedBox(height: 10),
-        _bar(context, '压缩后', outputBytes, fraction, foreground),
+        _bar(context, l10n.resultCompressed, outputBytes, fraction, foreground),
       ],
     );
   }

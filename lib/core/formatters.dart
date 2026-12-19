@@ -1,5 +1,7 @@
 import 'dart:ui' show Color;
 
+import '../l10n/l10n.dart';
+
 String formatBytes(num bytes, {int decimals = 1}) {
   final value = bytes.toDouble();
   if (value < 0) return '—';
@@ -20,27 +22,27 @@ String formatSpeed(num bytesPerSecond) {
   return '${formatBytes(bytesPerSecond)}/s';
 }
 
-String formatDuration(num milliseconds) {
+String formatDuration(num milliseconds, AppLocalizations l10n) {
   final ms = milliseconds.round();
-  if (ms < 1000) return '$ms 毫秒';
+  if (ms < 1000) return l10n.fmtDurationMs(ms);
   if (ms < 60 * 1000) {
     final s = ms / 1000;
-    return s >= 10 ? '${s.toStringAsFixed(0)} 秒' : '${s.toStringAsFixed(1)} 秒';
+    return l10n.fmtDurationSeconds(s >= 10 ? s.toStringAsFixed(0) : s.toStringAsFixed(1));
   }
   final minutes = ms ~/ 60000;
   final seconds = ((ms % 60000) / 1000).round();
   if (minutes >= 60) {
     final hours = minutes ~/ 60;
     final mins = minutes % 60;
-    return '$hours 小时 $mins 分';
+    return l10n.fmtDurationHours(hours, mins);
   }
-  return '$minutes 分 $seconds 秒';
+  return l10n.fmtDurationMinutes(minutes, seconds);
 }
 
-String formatEta(int? milliseconds) {
-  if (milliseconds == null || milliseconds <= 0) return '计算中';
-  if (milliseconds < 1000) return '不到 1 秒';
-  return '约 ${formatDuration(milliseconds)}';
+String formatEta(int? milliseconds, AppLocalizations l10n) {
+  if (milliseconds == null || milliseconds <= 0) return l10n.fmtEtaCalculating;
+  if (milliseconds < 1000) return l10n.fmtEtaUnderOneSecond;
+  return l10n.fmtEtaAbout(formatDuration(milliseconds, l10n));
 }
 
 String formatRatio(double ratio) {
@@ -53,26 +55,20 @@ String formatPercent(double value, {int decimals = 1}) {
   return '${value.toStringAsFixed(decimals)}%';
 }
 
-String formatDateTime(DateTime time) {
+String formatDateTime(DateTime time, AppLocalizations l10n) {
   final now = DateTime.now();
   final today = DateTime(now.year, now.month, now.day);
   final day = DateTime(time.year, time.month, time.day);
   final hm = '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
   final diff = today.difference(day).inDays;
-  if (diff == 0) return '今天 $hm';
-  if (diff == 1) return '昨天 $hm';
-  if (time.year == now.year) return '${time.month}月${time.day}日 $hm';
-  return '${time.year}年${time.month}月${time.day}日 $hm';
+  if (diff == 0) return l10n.fmtToday(hm);
+  if (diff == 1) return l10n.fmtYesterday(hm);
+  if (time.year == now.year) return l10n.fmtMonthDay(time.month, time.day, hm);
+  return l10n.fmtYearMonthDay(time.year, time.month, time.day, hm);
 }
 
-String formatShortTime(int milliseconds) {
-  return formatDateTime(DateTime.fromMillisecondsSinceEpoch(milliseconds));
-}
-
-String formatLevelSummary(int level, {bool checksum = true, int threads = 1, bool ldm = false}) {
-  final parts = <String>['等级 $level', '校验和${checksum ? '开' : '关'}', '线程 $threads'];
-  if (ldm) parts.add('LDM');
-  return parts.join(' · ');
+String formatShortTime(int milliseconds, AppLocalizations l10n) {
+  return formatDateTime(DateTime.fromMillisecondsSinceEpoch(milliseconds), l10n);
 }
 
 String hexColor(Color color) {

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../l10n/l10n.dart';
 import '../models/models.dart';
 import 'native_service.dart';
 
@@ -41,17 +42,7 @@ class TaskController extends ChangeNotifier {
   bool get isIndeterminate => _totalBytes <= 0 || _percent == null;
   double get progress => (_percent ?? (_totalBytes > 0 ? _processedBytes / _totalBytes : 0)).clamp(0.0, 1.0);
 
-  String get phaseLabel {
-    return switch (_phase) {
-      'preparing' => '正在准备',
-      'scanning' => '正在准备文件',
-      'running' => _operation == 'compress' ? '正在压缩' : '正在解压',
-      'finalizing' => '正在写入',
-      'done' => '已完成',
-      'cancelled' => '已取消',
-      _ => '空闲',
-    };
-  }
+  String phaseLabel(AppLocalizations l10n) => l10n.phaseName(_phase, isCompress: isCompress);
 
   String _newTaskId(String prefix) => '$prefix-${DateTime.now().microsecondsSinceEpoch}';
 

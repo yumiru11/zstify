@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../core/layout.dart';
+import '../l10n/l10n.dart';
 import '../services/app_scope.dart';
 import '../theme/app_theme.dart';
 import '../widgets/expressive_nav_bar.dart';
@@ -136,6 +138,7 @@ class _AppShellState extends State<AppShell> with SingleTickerProviderStateMixin
     final scope = AppScope.of(context);
     final palette = AppPalette.of(context);
     final scheme = Theme.of(context).colorScheme;
+    final l10n = context.l10n;
     // With a wallpaper active the bottom band is a translucent glass strip
     // instead of an opaque wash, so the image continues smoothly to the edge.
     final band = palette.hasBackground ? scheme.surfaceContainerLow.withValues(alpha: 0.72) : appSurfaceWash(scheme);
@@ -185,7 +188,16 @@ class _AppShellState extends State<AppShell> with SingleTickerProviderStateMixin
                       clipBehavior: Clip.antiAlias,
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 4),
-                        child: ExpressiveNavBar(selectedIndex: _index, onSelected: _goTo),
+                        child: ExpressiveNavBar(
+                          selectedIndex: _index,
+                          onSelected: _goTo,
+                          destinations: [
+                            NavDestination(icon: Symbols.compress_rounded, label: l10n.navCompress),
+                            NavDestination(icon: Symbols.unarchive_rounded, label: l10n.navExtract),
+                            NavDestination(icon: Symbols.history_rounded, label: l10n.navHistory),
+                            NavDestination(icon: Symbols.palette_rounded, label: l10n.navAppearance),
+                          ],
+                        ),
                       ),
                     ),
                   ),

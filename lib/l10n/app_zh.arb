@@ -1,0 +1,1134 @@
+{
+  "@@locale": "zh",
+  "navCompress": "压缩",
+  "navExtract": "解压",
+  "navHistory": "记录",
+  "navAppearance": "外观",
+  "commonCancel": "取消",
+  "commonClear": "清空",
+  "commonDone": "完成",
+  "commonRetry": "重试",
+  "commonBack": "返回",
+  "commonRemove": "移除",
+  "commonChange": "更改",
+  "commonSelect": "选择",
+  "commonCopy": "复制",
+  "commonOpen": "打开",
+  "commonShare": "分享",
+  "commonAdd": "添加",
+  "commonYes": "是",
+  "commonNo": "否",
+  "commonMore": "更多",
+  "commonFile": "文件",
+  "commonFolder": "文件夹",
+  "commonDictionary": "字典",
+  "commonChecksumOn": "校验和开",
+  "commonChecksumOff": "校验和关",
+  "commonLdm": "LDM",
+  "commonAppearanceTooltip": "外观与主题",
+  "commonResetLocationTooltip": "恢复默认位置",
+  "commonDefaultOutputLocation": "应用目录/Zstify",
+  "commonCustomFolder": "自定义文件夹",
+  "compressSubtitle": "Zstandard 压缩工坊",
+  "compressPickFilesTitle": "选择要压缩的文件",
+  "compressPickFolderTitle": "选择要压缩的文件夹",
+  "compressAlreadyListed": "这些内容已经在列表中了",
+  "compressPickOutputTitle": "选择保存位置",
+  "compressBusy": "已有任务正在进行，请稍候",
+  "compressCancelled": "已取消压缩",
+  "compressFailed": "压缩失败：{error}",
+  "@compressFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "compressEmptyTitle": "选择要压缩的内容",
+  "compressEmptyBody": "文件直接压缩为 .zst，文件夹会打包为 .tar.zst",
+  "compressChooseFiles": "选择文件",
+  "compressChooseFolder": "选择文件夹",
+  "compressQueueTitle": "待压缩内容",
+  "compressItemCount": "{count} 项",
+  "@compressItemCount": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "compressExpandAll": "展开全部 {count} 项",
+  "@compressExpandAll": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "compressCollapse": "收起",
+  "compressAddFiles": "添加文件",
+  "compressAddFolder": "添加文件夹",
+  "compressSingleFileHint": "将直接压缩为单个 .zst 文件",
+  "compressArchiveHint": "将打包为 TAR 归档并使用 Zstandard 压缩",
+  "compressLevelTitle": "压缩等级",
+  "compressLevelSliderLabel": "等级 {level}",
+  "@compressLevelSliderLabel": {
+    "placeholders": {
+      "level": {
+        "type": "num"
+      }
+    }
+  },
+  "compressLevelHint": "等级 1–22，越高体积越小、耗时越长。",
+  "compressHighLevelWarning": "等级 19 以上会显著变慢并占用更多内存，建议仅用于大文件。",
+  "compressOptionsTitle": "压缩选项",
+  "compressAdvanced": "高级参数",
+  "compressStrategyPill": "策略 {strategy}",
+  "@compressStrategyPill": {
+    "placeholders": {
+      "strategy": {
+        "type": "String"
+      }
+    }
+  },
+  "compressWindowPill": "窗口 {log}",
+  "@compressWindowPill": {
+    "placeholders": {
+      "log": {
+        "type": "num"
+      }
+    }
+  },
+  "compressOutputName": "输出文件名",
+  "compressSaveTo": "保存到",
+  "compressStart": "开始压缩",
+  "compressPrivacyNote": "全部在本机处理，不联网、不上传文件",
+  "levelBolt": "极速",
+  "levelFast": "快速",
+  "levelBalanced": "均衡",
+  "levelHigh": "高压缩",
+  "levelExtreme": "极致",
+  "levelInsane": "疯狂",
+  "levelBoltDesc": "速度优先",
+  "levelFastDesc": "日常首选",
+  "levelBalancedDesc": "体积与速度平衡",
+  "levelHighDesc": "更小体积",
+  "levelExtremeDesc": "较慢，换更小体积",
+  "levelInsaneDesc": "追求压缩极限",
+  "extractTitle": "解压归档",
+  "extractSubtitle": "Zstandard 单文件与 TAR 归档",
+  "extractPickArchivesTitle": "选择归档",
+  "extractAlreadyListed": "这些归档已经在列表中了",
+  "extractPickDictionaryTitle": "选择字典",
+  "extractPickOutputTitle": "选择解压位置",
+  "extractCancelled": "已取消解压",
+  "extractFailed": "解压失败：{error}",
+  "@extractFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "extractEmptyTitle": "打开 .zst 或 .tar.zst 归档",
+  "extractEmptyBody": "支持 .zst 与 .tar.zst，可一次解压多个",
+  "extractQueueTitle": "待解压归档",
+  "extractArchiveCount": "{count} 个",
+  "@extractArchiveCount": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "extractAddArchive": "添加归档",
+  "extractTapHint": "轻点归档可查看归档结构、文件内容与解压预览",
+  "extractOptionsTitle": "解压选项",
+  "extractConflictLabel": "同名文件处理",
+  "extractDictionaryTitle": "解压字典",
+  "extractDictionarySelected": "已选择字典",
+  "extractDictionaryNone": "未使用字典（字典压缩的归档需要）",
+  "extractRemoveDictionary": "移除字典",
+  "extractTo": "解压到",
+  "extractStart": "开始解压",
+  "extractSafetyNote": "校验和自动验证，不安全条目会被跳过",
+  "conflictRename": "自动重命名",
+  "conflictRenameDesc": "保留两份文件，新文件追加序号",
+  "conflictOverwrite": "覆盖",
+  "conflictOverwriteDesc": "用解压结果替换同名文件",
+  "conflictSkip": "跳过",
+  "conflictSkipDesc": "保留已有文件，不写入同名项",
+  "historyTitle": "操作记录",
+  "historySubtitle": "最近的压缩与解压足迹",
+  "historyClearTitle": "清空全部记录？",
+  "historyClearBody": "这会删除所有压缩与解压记录，不会删除实际文件。",
+  "historyEmptyTitle": "还没有记录",
+  "historyEmptyBody": "完成一次压缩或解压后，会在这里留下足迹",
+  "historyReportTitle": "压缩成绩单",
+  "historyTotalSaved": "累计节省",
+  "historyAvgRatio": "平均压缩比",
+  "historyTotalOps": "操作次数",
+  "historySaved": "节省 {percent}",
+  "@historySaved": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "historyIncreased": "增加 {percent}",
+  "@historyIncreased": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "historyExtractedItems": "解压 {count} 项",
+  "@historyExtractedItems": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "historyMetricOriginal": "原始大小",
+  "historyMetricCompressed": "压缩后",
+  "historyMetricRatio": "压缩比",
+  "historyMetricSaved": "节省空间",
+  "historyMetricElapsed": "用时",
+  "historyMetricArchiveType": "归档结构",
+  "historyMetricArchiveSize": "归档大小",
+  "historyMetricExtracted": "解压后",
+  "historyMetricOutputCount": "输出数量",
+  "historyMetricResultType": "结果类型",
+  "historyRecordCompress": "压缩记录",
+  "historyRecordExtract": "解压记录",
+  "historyRecordHeader": "{type} · {time}",
+  "@historyRecordHeader": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "historySavedLocation": "保存位置",
+  "historyCopyPath": "复制路径",
+  "historyPathCopied": "路径已复制",
+  "historyPreviewArchive": "预览归档",
+  "historyShareFile": "分享文件",
+  "historyOpenFile": "打开文件",
+  "historyDeleteRecord": "删除这条记录",
+  "historyCannotShare": "无法分享这个文件",
+  "historyNoAppOpen": "没有可打开此文件的应用",
+  "historyShareTitle": "分享 {name}",
+  "@historyShareTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "historyCountItems": "{count} 项",
+  "@historyCountItems": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "historyMultiOutput": "{count} 个输出",
+  "@historyMultiOutput": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "historyExtractDefault": "解压结果",
+  "historyPathEtc": "{path} 等",
+  "@historyPathEtc": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "historySummaryExtractedFiles": "解压 {count} 个文件",
+  "@historySummaryExtractedFiles": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "historySummaryConflict": "冲突策略：{policy}",
+  "@historySummaryConflict": {
+    "placeholders": {
+      "policy": {
+        "type": "String"
+      }
+    }
+  },
+  "historySummaryUsedDictionary": "使用字典",
+  "historySummarySkippedArchives": "跳过 {count} 个归档",
+  "@historySummarySkippedArchives": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "historySummarySkippedEntries": "跳过 {count} 项",
+  "@historySummarySkippedEntries": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "appearanceTitle": "外观与主题",
+  "appearanceSubtitle": "背景图、高斯模糊与 Monet 取色",
+  "appearanceReset": "恢复默认外观",
+  "appearanceResetTitle": "恢复默认外观？",
+  "appearanceResetBody": "会移除背景图，并恢复预设配色、默认模糊与深色模式跟随系统。",
+  "appearanceRestored": "已恢复默认外观",
+  "appearanceImageUnreadable": "无法读取所选图片",
+  "appearanceBgApplied": "已应用背景图，并按 Monet 自动取色",
+  "appearanceBgAppliedNoColor": "已应用背景图，但未能提取主题色",
+  "appearanceBgRemoved": "已移除背景图",
+  "appearancePickBgFirst": "请先选择一张背景图",
+  "appearanceRecolored": "已从背景图重新取色",
+  "appearanceExtractFailed": "未能从背景图中提取主题色",
+  "appearanceDynamicUnsupported": "当前设备不支持系统动态取色（需要 Android 12 及以上）",
+  "appearancePickBgForMonet": "请先选择一张背景图，Monet 会从图中提取主题色",
+  "appearanceSectionBackground": "背景图",
+  "appearanceSectionBackgroundSub": "自定义背景与实时高斯模糊",
+  "appearanceSectionColor": "主题颜色",
+  "appearanceSectionColorSub": "从背景图提取 Monet 配色，或选择预设与系统动态色",
+  "appearanceSectionDark": "深色模式",
+  "appearanceSectionDarkSub": "浅色、深色或跟随系统",
+  "appearanceSectionLanguage": "语言",
+  "appearanceSectionLanguageSub": "界面显示语言",
+  "appearanceSectionAbout": "关于",
+  "appearanceSectionAboutSub": "引擎版本与应用信息",
+  "appearancePreviewLive": "实时预览",
+  "appearancePreviewMeta": "模糊 {blur} σ · 暗化 {dim}% · {source}",
+  "@appearancePreviewMeta": {
+    "placeholders": {
+      "blur": {
+        "type": "String"
+      },
+      "dim": {
+        "type": "String"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "appearanceSourceWallpaper": "背景图",
+  "appearanceSourceGradient": "主题渐变",
+  "appearanceSampleButton": "示例按钮",
+  "appearanceSecondaryAction": "次要操作",
+  "appearanceBgAppliedTitle": "已应用自定义背景",
+  "appearanceBgAppliedDesc": "背景图已复制到应用私有目录，模糊与暗化实时渲染",
+  "appearanceBgNoneTitle": "未选择背景图",
+  "appearanceBgNoneDesc": "默认使用主题色渐变背景",
+  "appearanceChangeImage": "更换图片",
+  "appearanceChooseImage": "选择图片",
+  "appearanceRemoveBg": "移除背景",
+  "appearanceProcessing": "正在处理图片并提取主题色…",
+  "appearanceBlur": "高斯模糊",
+  "appearanceBlurDesc": "实时模糊背景图，0 为关闭",
+  "appearanceDim": "暗化遮罩",
+  "appearanceDimDesc": "压暗背景，让文字与卡片更清晰",
+  "appearanceBlurHint": "选择背景图后可以调节高斯模糊与暗化。",
+  "appearanceDynamicNote": "系统动态取色需要 Android 12 及以上版本。",
+  "appearanceDynamicBanner": "当前配色由系统壁纸动态取色提供（Android 12+ Material You）。选择「背景取色」或「预设色」可自定义风格与对比度。",
+  "appearanceColorStyle": "配色风格",
+  "appearanceStyleDisabledNote": "系统动态取色下，配色风格与对比度由系统决定。",
+  "appearanceContrast": "对比度",
+  "appearancePresetSeed": "预设种子色",
+  "appearanceMonetTitle": "Monet 主题色",
+  "appearanceMonetSeed": "种子色 {color} · 从背景图自动提取",
+  "@appearanceMonetSeed": {
+    "placeholders": {
+      "color": {
+        "type": "String"
+      }
+    }
+  },
+  "appearanceMonetNone": "还没有从背景图中提取配色",
+  "appearanceExtracting": "取色中",
+  "appearanceRecolor": "重新取色",
+  "appearanceMonetHintRefresh": "点击「重新取色」从背景图中提取主题色。",
+  "appearanceMonetHintPick": "先选择一张背景图，Monet 会从图中自动取色。",
+  "appearanceThemeSystem": "跟随系统",
+  "appearanceThemeLight": "浅色",
+  "appearanceThemeDark": "深色",
+  "appearanceAboutApp": "应用",
+  "appearanceAboutEngine": "压缩引擎",
+  "appearanceAboutUi": "界面",
+  "appearancePrivacy": "全部压缩与解压均在本机完成，不联网、不上传文件。",
+  "appearanceLicenses": "开源许可",
+  "appearanceLangSystem": "跟随系统",
+  "appearanceLangChinese": "简体中文",
+  "appearanceLangEnglish": "English",
+  "appearanceLangJapanese": "日本語",
+  "appearanceLangKorean": "한국어",
+  "colorSourceMonet": "背景取色",
+  "colorSourceMonetDesc": "Monet 算法从背景图提取主题色",
+  "colorSourcePreset": "预设色",
+  "colorSourcePresetDesc": "从精选的 Material 种子色中选择",
+  "colorSourceDynamic": "系统动态",
+  "colorSourceDynamicDesc": "跟随 Android 12+ 壁纸动态取色",
+  "variantTonalSpot": "色调",
+  "variantTonalSpotDesc": "经典 Material You 柔和配色",
+  "variantExpressive": "表现力",
+  "variantExpressiveDesc": "色相偏移，活泼有趣",
+  "variantVibrant": "活力",
+  "variantVibrantDesc": "高彩度，鲜明大胆",
+  "variantContent": "内容",
+  "variantContentDesc": "贴近种子色本身",
+  "variantFidelity": "保真",
+  "variantFidelityDesc": "高彩度并保留种子色",
+  "variantNeutral": "中性",
+  "variantNeutralDesc": "近乎灰调，克制安静",
+  "variantMonochrome": "单色",
+  "variantMonochromeDesc": "纯灰度，极简",
+  "variantRainbow": "彩虹",
+  "variantRainbowDesc": "跳跃的玩味配色",
+  "variantFruitSalad": "果萃",
+  "variantFruitSaladDesc": "清爽的撞色组合",
+  "contrastStandard": "标准",
+  "contrastMedium": "中等",
+  "contrastHigh": "高",
+  "seedIndigo": "靛紫",
+  "seedBerry": "莓果",
+  "seedCoral": "珊瑚",
+  "seedAmber": "琥珀",
+  "seedMoss": "苔绿",
+  "seedTeal": "松石",
+  "seedOcean": "海蓝",
+  "seedUltramarine": "群青",
+  "seedViolet": "紫罗兰",
+  "seedRose": "玫瑰",
+  "seedMocha": "摩卡",
+  "seedOlive": "橄榄",
+  "strategyAuto": "自动",
+  "strategyAutoDesc": "由压缩等级决定，推荐",
+  "strategyFast": "快速 fast",
+  "strategyFastDesc": "速度最快，压缩率较低",
+  "strategyDfast": "双快速 dfast",
+  "strategyDfastDesc": "快速且压缩率略好",
+  "strategyGreedy": "贪心 greedy",
+  "strategyGreedyDesc": "逐块寻找较优匹配",
+  "strategyLazy": "惰性 lazy",
+  "strategyLazyDesc": "向前多看一步",
+  "strategyLazy2": "惰性 2 lazy2",
+  "strategyLazy2Desc": "向前多看两步",
+  "strategyBtlazy2": "惰性二叉树 btlazy2",
+  "strategyBtlazy2Desc": "二叉树搜索 + 惰性匹配",
+  "strategyBtopt": "最优二叉树 btopt",
+  "strategyBtoptDesc": "以最优解析为目标",
+  "strategyBtultra": "超优二叉树 btultra",
+  "strategyBtultraDesc": "更深搜索，速度更慢",
+  "strategyBtultra2": "极致二叉树 btultra2",
+  "strategyBtultra2Desc": "最强搜索，速度最慢",
+  "previewTitle": "归档预览",
+  "previewFallbackArchive": "归档",
+  "previewShare": "分享归档",
+  "previewNoShareApp": "没有可用于分享的应用",
+  "previewReadingSem": "正在读取归档",
+  "previewReading": "正在读取归档结构…",
+  "previewReadingDesc": "TAR 归档需要流式解压以列出目录，较大的归档请稍候。",
+  "previewCannot": "无法预览这个归档",
+  "previewReadFailed": "读取归档失败：{error}",
+  "@previewReadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "previewZstdSingle": "Zstandard 单文件",
+  "previewArchiveSize": "压缩包大小",
+  "previewExtractedSize": "解压后大小",
+  "previewRatio": "压缩比",
+  "previewContentUnknown": "未知（流式帧）",
+  "previewFrameHeader": "帧头信息",
+  "previewFrameHeaderSub": "来自 Zstandard 帧头（RFC 8878），无需解压即可读取",
+  "previewMagic": "魔数",
+  "previewContentSize": "帧内容大小",
+  "previewContentSizeValue": "{size}（{bytes} 字节）",
+  "@previewContentSizeValue": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "bytes": {
+        "type": "String"
+      }
+    }
+  },
+  "previewNotInHeader": "未写入帧头",
+  "previewChecksum": "内容校验和",
+  "previewChecksumEnabled": "已启用（xxHash64）",
+  "previewDisabled": "未启用",
+  "previewDictId": "字典 ID",
+  "previewNoDictionary": "无字典",
+  "previewWindowSize": "窗口大小",
+  "previewWindowSizeValue": "{size}（窗口日志 {log}）",
+  "@previewWindowSizeValue": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "log": {
+        "type": "num"
+      }
+    }
+  },
+  "previewSingleSegment": "单段标志",
+  "previewYes": "是（单段帧）",
+  "previewContentPreview": "内容预览",
+  "previewContentPreviewSub": "读取解压后的前 64 KB 文本或 8 MB 图片",
+  "previewContentPreviewSubLive": "实时解压并识别内容类型",
+  "previewLoadingSem": "加载内容预览",
+  "previewExtracting": "正在解压预览…",
+  "previewUnavailable": "无法生成内容预览",
+  "previewOutputName": "解压后文件名",
+  "previewTarArchive": "TAR + Zstandard 归档",
+  "previewArchiveShort": "压缩包",
+  "previewAfterExtract": "解压后",
+  "previewFileCount": "{count} 个文件",
+  "@previewFileCount": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "previewDirCount": "{count} 个目录",
+  "@previewDirCount": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "previewChecksumPillOn": "校验和已启用",
+  "previewChecksumPillOff": "校验和未写入帧头",
+  "previewFrameSizeKnown": "帧大小已知",
+  "previewStreamingFrame": "流式帧",
+  "previewDictIdPill": "字典 ID {id}",
+  "@previewDictIdPill": {
+    "placeholders": {
+      "id": {
+        "type": "num"
+      }
+    }
+  },
+  "previewSearchHint": "搜索条目路径…",
+  "previewClearSearch": "清除搜索",
+  "previewAllEntries": "全部条目 · {count}",
+  "@previewAllEntries": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "previewMatches": "找到 {count} 个匹配条目",
+  "@previewMatches": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "previewTapFile": "点击文件即可预览内容",
+  "previewTruncated": "归档条目超过 {count} 个，仅列出前 {count} 项；解压不受影响。",
+  "@previewTruncated": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "previewUnsafe": "已忽略 {count} 个不安全或不支持的条目（如绝对路径、符号链接）。",
+  "@previewUnsafe": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "previewEmptyArchive": "归档中没有可列出的文件",
+  "previewNoMatch": "没有匹配“{query}”的条目",
+  "@previewNoMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "previewEmptyArchiveDesc": "这个归档可能是空目录。",
+  "previewNoMatchDesc": "试试更短的关键词，或清除搜索。",
+  "previewImageMeta": "图片预览 · {size}{truncated}",
+  "@previewImageMeta": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "truncated": {
+        "type": "String"
+      }
+    }
+  },
+  "previewImageTruncated": "（数据不完整）",
+  "previewImageEmpty": "图片内容为空",
+  "previewTextEmpty": "（空文本）",
+  "previewTextTruncated": "文本预览已截断 · 完整大小 {size}",
+  "@previewTextTruncated": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "previewTextContent": "文本内容 · {size}",
+  "@previewTextContent": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "previewCopied": "已复制预览文本",
+  "previewBinaryEmpty": "（空内容）",
+  "previewBinaryMeta": "二进制内容 · {size} · 仅显示前部字节的十六进制",
+  "@previewBinaryMeta": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "previewTooLarge": "内容超过预览上限（文本 64 KB / 图片 8 MB），请解压后查看完整内容。",
+  "previewDirEntry": "这是一个文件夹条目。",
+  "previewUnsupported": "暂不支持预览此类型内容。",
+  "previewFailed": "预览失败：{error}",
+  "@previewFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "previewEntryLoadingSem": "加载条目预览",
+  "previewEntryExtracting": "正在解压并读取该条目…",
+  "browserAppBrowser": "应用内文件浏览",
+  "browserReading": "正在读取…",
+  "browserFolderSummary": "{name} · {count} 个文件夹",
+  "@browserFolderSummary": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "browserFilesSummary": "{name} · {folders} 个文件夹 · {files} 个文件",
+  "@browserFilesSummary": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "folders": {
+        "type": "num"
+      },
+      "files": {
+        "type": "num"
+      }
+    }
+  },
+  "browserUseSystemPicker": "使用系统选择器",
+  "browserHideHidden": "隐藏隐藏文件",
+  "browserShowHidden": "显示隐藏文件",
+  "browserReadFailed": "读取文件夹失败：{error}",
+  "@browserReadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "browserRoot": "根目录",
+  "browserPermTitle": "应用内浏览需要文件权限",
+  "browserPermBody": "授予“所有文件访问权限”后即可像文件管理器一样直接浏览并选择文件，无需经过系统文件选择器。",
+  "browserGrant": "去授权",
+  "browserReadingFolderSem": "正在读取文件夹",
+  "browserReadingFolder": "正在读取文件夹…",
+  "browserCannotRead": "无法读取此文件夹",
+  "browserBackToRoot": "回到根目录",
+  "browserSystemPicker": "系统选择器",
+  "browserNoSubfolders": "这里没有子文件夹",
+  "browserFolderEmpty": "这个文件夹是空的",
+  "browserEmptyHint": "可以使用上方按钮返回上一级或切换存储位置。",
+  "browserFolders": "文件夹",
+  "browserFiles": "文件",
+  "browserFileCount": "{count} 个",
+  "@browserFileCount": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "browserParentFolder": "上一级",
+  "browserSelectedNone": "尚未选择",
+  "browserSelectedCount": "已选 {count} 项",
+  "@browserSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "browserCurrentFolder": "当前文件夹",
+  "browserTapToSelect": "点击文件进行选择",
+  "browserTapToDeselect": "再次点击可取消选择",
+  "browserSelectFolder": "选择此文件夹",
+  "browserTypeZstd": "Zstandard 归档",
+  "browserTypeImage": "图片",
+  "browserTypeAudio": "音频",
+  "browserTypeVideo": "视频",
+  "browserTypeArchive": "压缩包",
+  "browserTypePdf": "PDF 文档",
+  "browserTypeApk": "安装包",
+  "browserTypeDocument": "文档",
+  "browserTypeFile": "文件",
+  "advTitle": "高级压缩参数",
+  "advSubtitle": "精细控制 Zstandard 编码器行为",
+  "advReset": "恢复推荐",
+  "advGroupBasic": "基础",
+  "advChecksum": "内容校验和",
+  "advChecksumDesc": "在帧尾写入 xxHash64 校验和，解压时自动校验完整性；会略微增加体积",
+  "advThreads": "线程数",
+  "advThreadsSingle": "1（单线程）",
+  "advThreadsValue": "{count} 线程",
+  "@advThreadsValue": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "advThreadsDesc": "按数据块并行压缩，通常更快；小文件收益有限",
+  "advIncludeHidden": "包含隐藏文件",
+  "advIncludeHiddenDesc": "打包文件夹时包含以 . 开头的文件与目录（仅 TAR 归档生效）",
+  "advGroupLdm": "长距离匹配（LDM）",
+  "advLdmEnable": "启用长距离匹配",
+  "advLdmEnableDesc": "跨越大文件距离寻找重复数据，适合大归档或重复内容较多的数据；会占用更多内存",
+  "advLdmWindowLog": "LDM 窗口日志",
+  "advWindowValue": "{log} · {size} 窗口",
+  "@advWindowValue": {
+    "placeholders": {
+      "log": {
+        "type": "num"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "advLdmWindowDesc": "更大的窗口能发现更远的重复，但需要更多内存",
+  "advGroupWindow": "窗口与策略",
+  "advWindowLog": "窗口日志（windowLog）",
+  "advWindowLogDesc": "默认由压缩等级自动决定；手动设置后固定匹配窗口大小",
+  "advStrategy": "压缩策略",
+  "advMatchStrategy": "匹配策略",
+  "advExpert": "专家调优",
+  "advExpertSub": "手动覆盖哈希、搜索等内部参数",
+  "advHashLog": "哈希日志（hashLog）",
+  "advHashLogDesc": "哈希表大小，越大越容易找到长匹配",
+  "advChainLog": "链日志（chainLog）",
+  "advChainLogDesc": "匹配链大小，影响搜索深度与内存占用",
+  "advSearchLog": "搜索日志（searchLog）",
+  "advSearchLogDesc": "每步搜索的尝试次数，越大越慢但压缩率更高",
+  "advMinMatch": "最小匹配（minMatch）",
+  "advMinMatchDesc": "允许的最小匹配长度，3–7",
+  "advTargetLength": "目标长度（targetLength）",
+  "advTargetLengthDesc": "快速策略下提前结束匹配的长度，越大压缩率略高",
+  "advTargetLengthValue": "{value} 字节",
+  "@advTargetLengthValue": {
+    "placeholders": {
+      "value": {
+        "type": "num"
+      }
+    }
+  },
+  "advExpertNote": "默认值因压缩等级而异。除非明确知道需要调什么，否则建议保持关闭。",
+  "advDictTitle": "压缩字典",
+  "advDictNone": "未使用字典（可选）",
+  "advDictNote": "压缩字典可提升小文件的压缩率；解压时必须使用同一份字典。字典不会写入归档文件。",
+  "resultCompressDone": "压缩完成",
+  "resultGrew": "体积增加 {percent}",
+  "@resultGrew": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "resultSaved": "节省 {percent}",
+  "@resultSaved": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "resultOriginal": "原始",
+  "resultOriginalSize": "原始大小",
+  "resultCompressed": "压缩后",
+  "resultElapsed": "用时",
+  "resultAvgSpeed": "平均速度",
+  "resultArchiveInfo": "归档信息",
+  "resultLevel": "等级 {level}",
+  "@resultLevel": {
+    "placeholders": {
+      "level": {
+        "type": "num"
+      }
+    }
+  },
+  "resultFilesDirs": "{files} 文件 · {dirs} 目录",
+  "@resultFilesDirs": {
+    "placeholders": {
+      "files": {
+        "type": "num"
+      },
+      "dirs": {
+        "type": "num"
+      }
+    }
+  },
+  "resultSingleFrame": "单帧流式压缩",
+  "resultSavedLocation": "保存位置",
+  "resultCopiedPath": "已复制保存路径",
+  "resultExtractDone": "解压完成",
+  "resultExtractedTo": "已解压到 {path}",
+  "@resultExtractedTo": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "resultFilesExtracted": "文件已解压",
+  "resultFilesCount": "{count} 个",
+  "@resultFilesCount": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "resultExtractedFiles": "解压文件",
+  "resultExtractedSize": "解压后大小",
+  "resultArchiveSize": "归档大小",
+  "resultSkippedArchives": "按策略跳过 {count} 个归档",
+  "@resultSkippedArchives": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "resultSkippedEntries": "跳过 {count} 个同名、不安全或不支持的条目",
+  "@resultSkippedEntries": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "resultOutputs": "输出内容",
+  "resultOutputsSub": "{archives} 个归档 · {count} 个输出位置",
+  "@resultOutputsSub": {
+    "placeholders": {
+      "archives": {
+        "type": "num"
+      },
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "resultOutputFallback": "输出",
+  "resultOutputDirMeta": "{files} 个文件 · {size} · {path}",
+  "@resultOutputDirMeta": {
+    "placeholders": {
+      "files": {
+        "type": "num"
+      },
+      "size": {
+        "type": "String"
+      },
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "progressPreparing": "准备中",
+  "progressTaskSem": "任务进度",
+  "progressPrepareCompress": "准备压缩参数",
+  "progressPrepareExtract": "准备解压归档",
+  "progressCalculatingTotal": "正在计算总量…",
+  "progressSpeed": "速度",
+  "progressEta": "预计剩余",
+  "progressCalculating": "计算中",
+  "progressWritten": "已写入",
+  "progressExtractProgress": "解压进度",
+  "progressNote": "压缩与解压都在本机后台线程执行。关闭此面板不会中断任务，可从底部进度胶囊重新打开。",
+  "progressCancelling": "正在取消…",
+  "progressCancelTask": "取消任务",
+  "progressTaskActiveSem": "任务进行中",
+  "phasePreparing": "正在准备",
+  "phaseScanning": "正在准备文件",
+  "phaseCompressing": "正在压缩",
+  "phaseExtracting": "正在解压",
+  "phaseFinalizing": "正在写入",
+  "phaseDone": "已完成",
+  "phaseCancelled": "已取消",
+  "phaseIdle": "空闲",
+  "progressFoundFiles": "已发现 {count} 个文件",
+  "@progressFoundFiles": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "speedTitle": "开启高速模式",
+  "speedDesc": "授予“所有文件访问权限”后直接读写文件，压缩速度可提升 10 倍以上；未授权时自动回退到系统选择器通道。",
+  "fmtDurationMs": "{ms} 毫秒",
+  "@fmtDurationMs": {
+    "placeholders": {
+      "ms": {
+        "type": "num"
+      }
+    }
+  },
+  "fmtDurationSeconds": "{seconds} 秒",
+  "@fmtDurationSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "fmtDurationMinutes": "{minutes} 分 {seconds} 秒",
+  "@fmtDurationMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "num"
+      },
+      "seconds": {
+        "type": "num"
+      }
+    }
+  },
+  "fmtDurationHours": "{hours} 小时 {minutes} 分",
+  "@fmtDurationHours": {
+    "placeholders": {
+      "hours": {
+        "type": "num"
+      },
+      "minutes": {
+        "type": "num"
+      }
+    }
+  },
+  "fmtEtaCalculating": "计算中",
+  "fmtEtaUnderOneSecond": "不到 1 秒",
+  "fmtEtaAbout": "约 {duration}",
+  "@fmtEtaAbout": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "fmtToday": "今天 {time}",
+  "@fmtToday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "fmtYesterday": "昨天 {time}",
+  "@fmtYesterday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "fmtMonthDay": "{month}月{day}日 {time}",
+  "@fmtMonthDay": {
+    "placeholders": {
+      "month": {
+        "type": "num"
+      },
+      "day": {
+        "type": "num"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "fmtYearMonthDay": "{year}年{month}月{day}日 {time}",
+  "@fmtYearMonthDay": {
+    "placeholders": {
+      "year": {
+        "type": "num"
+      },
+      "month": {
+        "type": "num"
+      },
+      "day": {
+        "type": "num"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeBusy": "已有任务正在进行，请等待完成或取消",
+  "nativeCancelled": "已取消",
+  "nativeOperationFailed": "操作失败",
+  "nativeUnavailable": "本地引擎不可用（仅支持 Android 设备）",
+  "nativeNoInput": "还没有选择任何文件",
+  "nativeNoArchive": "还没有选择归档文件",
+  "nativeNothingToCompress": "没有可压缩的内容",
+  "nativeNotZstd": "这不是有效的 Zstandard 文件（缺少 zstd 魔数）",
+  "nativeChecksumMismatch": "内容校验和不匹配，归档可能已损坏",
+  "nativeDictMismatch": "字典不匹配或缺失，请选择正确的字典",
+  "nativeOutOfMemory": "内存不足：请降低压缩等级、线程数或窗口日志后重试",
+  "nativeDictTooLarge": "字典文件过大（上限 16 MB）",
+  "nativeDictEmpty": "字典文件为空",
+  "nativeNeedAllFiles": "需要“所有文件访问权限”才能在应用内浏览文件",
+  "nativeFolderMissing": "文件夹不存在",
+  "nativeNotAFolder": "不是有效的文件夹",
+  "nativeFolderPermission": "无法读取文件夹（权限不足）",
+  "nativeCannotAccessFolder": "无法访问所选文件夹，请重新选择",
+  "nativeImageDecode": "无法解码所选图片",
+  "nativeBgSaveFailed": "保存背景图失败",
+  "nativeReadFolderFailed": "读取文件夹失败：{error}",
+  "@nativeReadFolderFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeCannotOpenFile": "无法打开文件",
+  "nativeCannotReadFile": "无法读取文件：{error}",
+  "@nativeCannotReadFile": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeCannotAccessSaveLocation": "无法访问所选保存位置",
+  "nativeCannotWriteLocation": "无法写入所选保存位置，请重新选择文件夹",
+  "nativeCannotCreate": "无法创建{kind}：{name}",
+  "@nativeCannotCreate": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeCannotWriteFile": "无法写入文件：{error}",
+  "@nativeCannotWriteFile": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeArchiveFormatError": "归档格式错误：{error}",
+  "@nativeArchiveFormatError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeZstdFailed": "Zstandard 处理失败：{error}",
+  "@nativeZstdFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeIoFailed": "读写失败：{error}",
+  "@nativeIoFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeInvalidData": "Zstandard 数据无效或已损坏",
+  "nativeUnknownError": "未知错误",
+  "nativeCheckStorage": "请检查存储空间",
+  "nativeDataCorrupted": "数据已损坏",
+  "nativePermissionDenied": "权限不足",
+  "nativeStorageOrPermission": "存储空间不足或权限不足",
+  "storageInternal": "内部存储",
+  "storageDownloads": "下载",
+  "storageDocuments": "文档",
+  "storageAppFolder": "应用目录",
+  "storageCard": "存储卡 {id}",
+  "@storageCard": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "storageGeneric": "存储",
+  "nativeKindFolder": "目录",
+  "nativeKindFile": "文件",
+  "nativeTarTruncated": "tar 数据不完整",
+  "nativeTarHeaderIncomplete": "tar 头部不完整",
+  "nativeTarHeaderChecksum": "tar 头部校验和错误",
+  "nativeTarExtHeaderTooLarge": "tar 扩展头过大",
+  "nativeTarInputEnded": "输入文件在写入归档时提前结束",
+  "nativeInitFailed": "无法初始化解压器：{error}",
+  "@nativeInitFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
+}

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../core/formatters.dart';
+import '../l10n/l10n.dart';
 import '../theme/app_theme.dart';
 import '../services/task_controller.dart';
 import 'sym_icon.dart';
@@ -76,7 +77,8 @@ class _TaskProgressSheetState extends State<TaskProgressSheet> {
     final task = widget.task;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final percentText = task.isIndeterminate ? '准备中' : formatPercent(task.progress * 100, decimals: 0);
+    final l10n = context.l10n;
+    final percentText = task.isIndeterminate ? l10n.progressPreparing : formatPercent(task.progress * 100, decimals: 0);
     return Padding(
       padding: EdgeInsets.fromLTRB(24, 4, 24, 24 + MediaQuery.viewPaddingOf(context).bottom),
       child: Column(
@@ -89,7 +91,7 @@ class _TaskProgressSheetState extends State<TaskProgressSheet> {
                 value: task.isIndeterminate ? null : task.progress,
                 constraints: const BoxConstraints.tightFor(width: 64, height: 64),
                 containerShape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                semanticsLabel: '任务进度',
+                semanticsLabel: l10n.progressTaskSem,
               ),
               const SizedBox(width: 18),
               Expanded(
@@ -97,7 +99,7 @@ class _TaskProgressSheetState extends State<TaskProgressSheet> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      task.phaseLabel,
+                      task.phaseLabel(l10n),
                       style: theme.textTheme.headlineSmallEmphasized!.copyWith(
                         fontWeight: FontWeight.w800,
                         color: scheme.onSurface,
@@ -105,7 +107,9 @@ class _TaskProgressSheetState extends State<TaskProgressSheet> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      task.currentName.isEmpty ? (task.isCompress ? '准备压缩参数' : '准备解压归档') : task.currentName,
+                      task.currentName.isEmpty
+                          ? (task.isCompress ? l10n.progressPrepareCompress : l10n.progressPrepareExtract)
+                          : localizeNativeProgress(l10n, task.currentName),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant, fontWeight: FontWeight.w500),
@@ -155,7 +159,7 @@ class _TaskProgressSheetState extends State<TaskProgressSheet> {
               Text(
                 task.totalBytes > 0
                     ? '${formatBytes(task.processedBytes)} / ${formatBytes(task.totalBytes)}'
-                    : '正在计算总量…',
+                    : l10n.progressCalculatingTotal,
                 style: theme.textTheme.labelLarge?.copyWith(color: scheme.onSurfaceVariant, fontWeight: FontWeight.w600),
               ),
               Text(
@@ -180,7 +184,7 @@ class _TaskProgressSheetState extends State<TaskProgressSheet> {
                 Expanded(
                   child: _Metric(
                     icon: Symbols.speed_rounded,
-                    label: '速度',
+                    label: l10n.progressSpeed,
                     value: task.speedBps > 0 ? formatSpeed(task.speedBps) : '—',
                   ),
                 ),
@@ -188,15 +192,15 @@ class _TaskProgressSheetState extends State<TaskProgressSheet> {
                 Expanded(
                   child: _Metric(
                     icon: Symbols.timer_rounded,
-                    label: '预计剩余',
-                    value: task.isIndeterminate ? '计算中' : formatEta(task.etaMs),
+                    label: l10n.progressEta,
+                    value: task.isIndeterminate ? l10n.progressCalculating : formatEta(task.etaMs, l10n),
                   ),
                 ),
                 Container(width: 1, height: 38, color: scheme.outlineVariant.withValues(alpha: 0.5)),
                 Expanded(
                   child: _Metric(
                     icon: task.isCompress ? Symbols.archive_rounded : Symbols.folder_open_rounded,
-                    label: task.isCompress ? '已写入' : '解压进度',
+                    label: task.isCompress ? l10n.progressWritten : l10n.progressExtractProgress,
                     value: task.isCompress ? formatBytes(task.outputBytes) : percentText,
                   ),
                 ),
@@ -211,7 +215,7 @@ class _TaskProgressSheetState extends State<TaskProgressSheet> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  '压缩与解压都在本机后台线程执行。关闭此面板不会中断任务，可从底部进度胶囊重新打开。',
+                  l10n.progressNote,
                   style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant, height: 1.45),
                 ),
               ),
@@ -221,7 +225,7 @@ class _TaskProgressSheetState extends State<TaskProgressSheet> {
           FilledButton.tonalIcon(
             onPressed: task.cancelling ? null : () => task.cancel(),
             icon: SymIcon(task.cancelling ? Symbols.hourglass_top_rounded : Symbols.close_rounded, size: 20),
-            label: Text(task.cancelling ? '正在取消…' : '取消任务'),
+            label: Text(task.cancelling ? l10n.progressCancelling : l10n.progressCancelTask),
             style: ButtonStyle(
               minimumSize: const WidgetStatePropertyAll(Size.fromHeight(54)),
               backgroundColor: WidgetStatePropertyAll(scheme.errorContainer),
@@ -280,6 +284,7 @@ class ActiveTaskPill extends StatelessWidget {
         if (!task.active) return const SizedBox.shrink();
         final theme = Theme.of(context);
         final scheme = theme.colorScheme;
+        final l10n = context.l10n;
         final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(26));
         return Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
@@ -298,7 +303,7 @@ class ActiveTaskPill extends StatelessWidget {
                       value: task.isIndeterminate ? null : task.progress,
                       constraints: const BoxConstraints.tightFor(width: 36, height: 36),
                       containerShape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      semanticsLabel: '任务进行中',
+                      semanticsLabel: l10n.progressTaskActiveSem,
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -307,14 +312,14 @@ class ActiveTaskPill extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            '${task.phaseLabel} · ${task.isIndeterminate ? '准备中' : formatPercent(task.progress * 100, decimals: 0)}',
+                            '${task.phaseLabel(l10n)} · ${task.isIndeterminate ? l10n.progressPreparing : formatPercent(task.progress * 100, decimals: 0)}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800, color: scheme.onSurface),
                           ),
                           if (task.currentName.isNotEmpty)
                             Text(
-                              task.currentName,
+                              localizeNativeProgress(l10n, task.currentName),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
@@ -325,7 +330,7 @@ class ActiveTaskPill extends StatelessWidget {
                     IconButton(
                       onPressed: task.cancelling ? null : () => task.cancel(),
                       icon: const SymIcon(Symbols.close_rounded, size: 20),
-                      tooltip: '取消任务',
+                      tooltip: l10n.progressCancelTask,
                       visualDensity: VisualDensity.compact,
                     ),
                   ],

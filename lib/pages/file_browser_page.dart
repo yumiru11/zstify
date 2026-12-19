@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../core/formatters.dart';
+import '../l10n/l10n.dart';
 import '../models/models.dart';
 import '../services/app_scope.dart';
 import '../services/native_service.dart';
@@ -145,17 +146,17 @@ class _FileBrowserPageState extends State<FileBrowserPage> with WidgetsBindingOb
       }
       if (_listing != null && !_loading) {
         setState(() => _navigating = false);
-        _showError(e.message);
+        _showError(localizeNativeError(context.l10n, e.message));
       } else {
         setState(() {
-          _error = e.message;
+          _error = localizeNativeError(context.l10n, e.message);
           _loading = false;
           _navigating = false;
         });
       }
     } catch (e) {
       if (!mounted || req != _requestId) return;
-      final message = '读取文件夹失败：$e';
+      final message = context.l10n.browserReadFailed('$e');
       if (_listing != null && !_loading) {
         setState(() => _navigating = false);
         _showError(message);
@@ -185,7 +186,7 @@ class _FileBrowserPageState extends State<FileBrowserPage> with WidgetsBindingOb
     } on NativeException catch (e) {
       if (!mounted) return;
       setState(() => _pickingSystem = false);
-      _showError(e.message);
+      _showError(localizeNativeError(context.l10n, e.message));
     }
   }
 
@@ -230,7 +231,7 @@ class _FileBrowserPageState extends State<FileBrowserPage> with WidgetsBindingOb
       if (root.path == path) return root.name;
     }
     final segments = path.split('/').where((s) => s.isNotEmpty).toList(growable: false);
-    return segments.isEmpty ? '根目录' : segments.last;
+    return segments.isEmpty ? context.l10n.browserRoot : segments.last;
   }
 
   void _handleBack() {
@@ -246,13 +247,18 @@ class _FileBrowserPageState extends State<FileBrowserPage> with WidgetsBindingOb
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final title = widget.title ?? (widget.mode == FilePickerMode.folder ? '选择文件夹' : '选择文件');
+    final l10n = context.l10n;
+    final title = widget.title ?? (widget.mode == FilePickerMode.folder ? l10n.compressChooseFolder : l10n.compressChooseFiles);
     final listing = _listing;
     final counts = listing == null
-        ? (_needsPermission ? '应用内文件浏览' : '正在读取…')
+        ? (_needsPermission ? l10n.browserAppBrowser : l10n.browserReading)
         : widget.mode == FilePickerMode.folder
-        ? '${_folderName(listing.path)} · ${_visibleFolders(listing).length} 个文件夹'
-        : '${_folderName(listing.path)} · ${_visibleFolders(listing).length} 个文件夹 · ${_visibleFiles(listing).length} 个文件';
+        ? l10n.browserFolderSummary(_folderName(listing.path), _visibleFolders(listing).length)
+        : l10n.browserFilesSummary(
+            _folderName(listing.path),
+            _visibleFolders(listing).length,
+            _visibleFiles(listing).length,
+          );
     return PopScope(
       canPop: listing?.parent == null,
       onPopInvokedWithResult: (didPop, _) {
@@ -272,7 +278,7 @@ class _FileBrowserPageState extends State<FileBrowserPage> with WidgetsBindingOb
             child: IconButton.filledTonal(
               onPressed: _handleBack,
               icon: const SymIcon(Symbols.arrow_back_rounded, size: 22),
-              tooltip: '返回',
+              tooltip: l10n.commonBack,
               style: IconButton.styleFrom(minimumSize: const Size(44, 44), padding: EdgeInsets.zero),
             ),
           ),
@@ -302,7 +308,7 @@ class _FileBrowserPageState extends State<FileBrowserPage> with WidgetsBindingOb
             IconButton.filledTonal(
               onPressed: _pickingSystem ? null : _useSystemPicker,
               icon: const SymIcon(Symbols.folder_open_rounded, size: 20),
-              tooltip: '使用系统选择器',
+              tooltip: l10n.browserUseSystemPicker,
               style: IconButton.styleFrom(minimumSize: const Size(44, 44), padding: EdgeInsets.zero),
             ),
             const SizedBox(width: 8),
@@ -311,7 +317,7 @@ class _FileBrowserPageState extends State<FileBrowserPage> with WidgetsBindingOb
               shape: const CircleBorder(),
               clipBehavior: Clip.antiAlias,
               child: PopupMenuButton<String>(
-                tooltip: '更多',
+                tooltip: l10n.commonMore,
                 padding: EdgeInsets.zero,
                 icon: SymIcon(Symbols.more_vert_rounded, size: 22, color: scheme.onSecondaryContainer),
                 onSelected: (value) {
@@ -324,7 +330,7 @@ class _FileBrowserPageState extends State<FileBrowserPage> with WidgetsBindingOb
                       children: [
                         SymIcon(_showHidden ? Symbols.visibility_off_rounded : Symbols.visibility_rounded, size: 20),
                         const SizedBox(width: 10),
-                        Text(_showHidden ? '隐藏隐藏文件' : '显示隐藏文件'),
+                        Text(_showHidden ? l10n.browserHideHidden : l10n.browserShowHidden),
                       ],
                     ),
                   ),
@@ -354,6 +360,7 @@ class _FileBrowserPageState extends State<FileBrowserPage> with WidgetsBindingOb
   }
 
   Widget _buildBody(ThemeData theme, ColorScheme scheme) {
+    final l10n = context.l10n;
     if (_needsPermission) {
       return ListView(
         padding: const EdgeInsets.fromLTRB(16, 24, 16, 40),
@@ -371,7 +378,7 @@ class _FileBrowserPageState extends State<FileBrowserPage> with WidgetsBindingOb
                 ),
                 const SizedBox(height: 18),
                 Text(
-                  '应用内浏览需要文件权限',
+                  l10n.browserPermTitle,
                   style: theme.textTheme.titleLargeEmphasized!.copyWith(
                     fontWeight: FontWeight.w800,
                     color: scheme.onSurface,
@@ -379,7 +386,7 @@ class _FileBrowserPageState extends State<FileBrowserPage> with WidgetsBindingOb
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  '授予“所有文件访问权限”后即可像文件管理器一样直接浏览并选择文件，无需经过系统文件选择器。',
+                  l10n.browserPermBody,
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant, height: 1.5),
                 ),
@@ -392,12 +399,12 @@ class _FileBrowserPageState extends State<FileBrowserPage> with WidgetsBindingOb
                     FilledButton.icon(
                       onPressed: () => NativeService.instance.requestAllFilesAccess(),
                       icon: const SymIcon(Symbols.shield_rounded, size: 20),
-                      label: const Text('去授权'),
+                      label: Text(l10n.browserGrant),
                     ),
                     OutlinedButton.icon(
                       onPressed: _pickingSystem ? null : _useSystemPicker,
                       icon: const SymIcon(Symbols.folder_open_rounded, size: 20),
-                      label: const Text('使用系统选择器'),
+                      label: Text(l10n.browserUseSystemPicker),
                     ),
                   ],
                 ),
@@ -412,13 +419,13 @@ class _FileBrowserPageState extends State<FileBrowserPage> with WidgetsBindingOb
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const LoadingIndicator.contained(
-              constraints: BoxConstraints.tightFor(width: 64, height: 64),
-              semanticsLabel: '正在读取文件夹',
+            LoadingIndicator.contained(
+              constraints: const BoxConstraints.tightFor(width: 64, height: 64),
+              semanticsLabel: l10n.browserReadingFolderSem,
             ),
             const SizedBox(height: 16),
             Text(
-              '正在读取文件夹…',
+              l10n.browserReadingFolder,
               style: theme.textTheme.titleSmall?.copyWith(color: scheme.onSurfaceVariant, fontWeight: FontWeight.w600),
             ),
           ],
@@ -442,7 +449,7 @@ class _FileBrowserPageState extends State<FileBrowserPage> with WidgetsBindingOb
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  '无法读取此文件夹',
+                  l10n.browserCannotRead,
                   style: theme.textTheme.titleLargeEmphasized!.copyWith(
                     fontWeight: FontWeight.w800,
                     color: scheme.onSurface,
@@ -463,12 +470,12 @@ class _FileBrowserPageState extends State<FileBrowserPage> with WidgetsBindingOb
                     FilledButton.icon(
                       onPressed: () => _load(null),
                       icon: const SymIcon(Symbols.home_rounded, size: 20),
-                      label: const Text('回到根目录'),
+                      label: Text(l10n.browserBackToRoot),
                     ),
                     OutlinedButton.icon(
                       onPressed: _useSystemPicker,
                       icon: const SymIcon(Symbols.folder_open_rounded, size: 20),
-                      label: const Text('系统选择器'),
+                      label: Text(l10n.browserSystemPicker),
                     ),
                   ],
                 ),
@@ -505,7 +512,7 @@ class _FileBrowserPageState extends State<FileBrowserPage> with WidgetsBindingOb
                   itemBuilder: (context, index) {
                     final root = _roots[index];
                     final active = listing.path == root.path || listing.path.startsWith('${root.path}/');
-                    return _RootPill(label: root.name, selected: active, onTap: () => _load(root.path));
+                    return _RootPill(label: l10n.storageRootName(root.name), selected: active, onTap: () => _load(root.path));
                   },
                 ),
               ),
@@ -534,7 +541,7 @@ class _FileBrowserPageState extends State<FileBrowserPage> with WidgetsBindingOb
                     ),
                     const SizedBox(height: 14),
                     Text(
-                      widget.mode == FilePickerMode.folder ? '这里没有子文件夹' : '这个文件夹是空的',
+                      widget.mode == FilePickerMode.folder ? l10n.browserNoSubfolders : l10n.browserFolderEmpty,
                       style: theme.textTheme.titleMediumEmphasized!.copyWith(
                         fontWeight: FontWeight.w800,
                         color: scheme.onSurface,
@@ -542,7 +549,7 @@ class _FileBrowserPageState extends State<FileBrowserPage> with WidgetsBindingOb
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      '可以使用上方按钮返回上一级或切换存储位置。',
+                      l10n.browserEmptyHint,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant, height: 1.4),
                     ),
@@ -557,7 +564,7 @@ class _FileBrowserPageState extends State<FileBrowserPage> with WidgetsBindingOb
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(0, 10, 0, 0),
                 child: M3SectionLabel(
-                  '文件夹',
+                  l10n.browserFolders,
                   trailing: Text(
                     '${folders.length}',
                     style: theme.textTheme.labelMedium?.copyWith(
@@ -584,9 +591,9 @@ class _FileBrowserPageState extends State<FileBrowserPage> with WidgetsBindingOb
               child: Padding(
                 padding: EdgeInsets.fromLTRB(0, folders.isNotEmpty ? 16 : 10, 0, 0),
                 child: M3SectionLabel(
-                  '文件',
+                  l10n.browserFiles,
                   trailing: Text(
-                    '${files.length} 个',
+                    l10n.browserFileCount(files.length),
                     style: theme.textTheme.labelMedium?.copyWith(
                       color: scheme.onSurfaceVariant,
                       fontWeight: FontWeight.w600,
@@ -668,6 +675,7 @@ class _FileBrowserPageState extends State<FileBrowserPage> with WidgetsBindingOb
   }
 
   Widget _buildPathCard(ThemeData theme, ColorScheme scheme, DirListing listing) {
+    final l10n = context.l10n;
     return M3Card(
       radius: 30,
       padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
@@ -676,7 +684,7 @@ class _FileBrowserPageState extends State<FileBrowserPage> with WidgetsBindingOb
           IconButton.filledTonal(
             onPressed: listing.parent == null ? null : () => _load(listing.parent),
             icon: const SymIcon(Symbols.arrow_upward_rounded, size: 21),
-            tooltip: '上一级',
+            tooltip: l10n.browserParentFolder,
             style: IconButton.styleFrom(minimumSize: const Size(44, 44), padding: EdgeInsets.zero),
           ),
           const SizedBox(width: 12),
@@ -708,7 +716,7 @@ class _FileBrowserPageState extends State<FileBrowserPage> with WidgetsBindingOb
           IconButton.filledTonal(
             onPressed: () => _load(null),
             icon: const SymIcon(Symbols.home_rounded, size: 20),
-            tooltip: '根目录',
+            tooltip: l10n.browserRoot,
             style: IconButton.styleFrom(minimumSize: const Size(44, 44), padding: EdgeInsets.zero),
           ),
         ],
@@ -717,13 +725,14 @@ class _FileBrowserPageState extends State<FileBrowserPage> with WidgetsBindingOb
   }
 
   Widget _entryRow(FsEntry entry, ThemeData theme, ColorScheme scheme) {
+    final l10n = context.l10n;
     final selected = _selected.containsKey(entry.path);
     final isDir = entry.isDirectory;
     final canSelect = widget.mode == FilePickerMode.files && !isDir;
     return M3ListRow(
       icon: isDir ? Symbols.folder_rounded : _fileIcon(entry.name),
       title: entry.name,
-      subtitle: isDir ? '文件夹' : '${formatBytes(entry.size)} · ${_typeLabel(entry.name)}',
+      subtitle: isDir ? l10n.commonFolder : '${formatBytes(entry.size)} · ${_typeLabel(entry.name)}',
       selected: selected,
       onTap: isDir ? () => _enter(entry) : (canSelect ? () => _toggle(entry) : null),
       trailing: isDir
@@ -750,6 +759,7 @@ class _FileBrowserPageState extends State<FileBrowserPage> with WidgetsBindingOb
   Widget _buildBottomBar(ThemeData theme, ColorScheme scheme) {
     final listing = _listing;
     if (listing == null || _error != null) return const SizedBox.shrink();
+    final l10n = context.l10n;
     final isFolder = widget.mode == FilePickerMode.folder;
     final count = _selected.length;
     final folderName = _folderName(listing.path);
@@ -774,12 +784,12 @@ class _FileBrowserPageState extends State<FileBrowserPage> with WidgetsBindingOb
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    isFolder ? '当前文件夹' : (count == 0 ? '尚未选择' : '已选 $count 项'),
+                    isFolder ? l10n.browserCurrentFolder : (count == 0 ? l10n.browserSelectedNone : l10n.browserSelectedCount(count)),
                     style: theme.textTheme.titleSmall?.copyWith(color: scheme.onSurface, fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 1),
                   Text(
-                    isFolder ? folderName : (count == 0 ? '点击文件进行选择' : '再次点击可取消选择'),
+                    isFolder ? folderName : (count == 0 ? l10n.browserTapToSelect : l10n.browserTapToDeselect),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
@@ -791,7 +801,7 @@ class _FileBrowserPageState extends State<FileBrowserPage> with WidgetsBindingOb
             FilledButton.icon(
               onPressed: isFolder ? _finish : (count == 0 ? null : _finish),
               icon: SymIcon(isFolder ? Symbols.check_rounded : Symbols.add_rounded, size: 20),
-              label: Text(isFolder ? '选择此文件夹' : '添加'),
+              label: Text(isFolder ? l10n.browserSelectFolder : l10n.commonAdd),
               style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12)),
             ),
           ],
@@ -819,19 +829,20 @@ class _FileBrowserPageState extends State<FileBrowserPage> with WidgetsBindingOb
   }
 
   String _typeLabel(String name) {
+    final l10n = context.l10n;
     final lower = name.toLowerCase();
-    if (lower.endsWith('.zst') || lower.endsWith('.zstd') || lower.endsWith('.tzst')) return 'Zstandard 归档';
-    if (RegExp(r'\.(png|jpe?g|webp|gif|bmp|svg)$').hasMatch(lower)) return '图片';
-    if (RegExp(r'\.(mp3|wav|flac|ogg|m4a|aac)$').hasMatch(lower)) return '音频';
-    if (RegExp(r'\.(mp4|mkv|mov|avi|webm)$').hasMatch(lower)) return '视频';
-    if (RegExp(r'\.(zip|7z|rar|gz|tar)$').hasMatch(lower)) return '压缩包';
-    if (lower.endsWith('.pdf')) return 'PDF 文档';
-    if (lower.endsWith('.apk')) return '安装包';
+    if (lower.endsWith('.zst') || lower.endsWith('.zstd') || lower.endsWith('.tzst')) return l10n.browserTypeZstd;
+    if (RegExp(r'\.(png|jpe?g|webp|gif|bmp|svg)$').hasMatch(lower)) return l10n.browserTypeImage;
+    if (RegExp(r'\.(mp3|wav|flac|ogg|m4a|aac)$').hasMatch(lower)) return l10n.browserTypeAudio;
+    if (RegExp(r'\.(mp4|mkv|mov|avi|webm)$').hasMatch(lower)) return l10n.browserTypeVideo;
+    if (RegExp(r'\.(zip|7z|rar|gz|tar)$').hasMatch(lower)) return l10n.browserTypeArchive;
+    if (lower.endsWith('.pdf')) return l10n.browserTypePdf;
+    if (lower.endsWith('.apk')) return l10n.browserTypeApk;
     if (RegExp(r'\.(txt|md|json|xml|csv|log|ya?ml|ini|conf|toml|html?|css|js|ts|dart|kt|java|py|sh)$')
         .hasMatch(lower)) {
-      return '文档';
+      return l10n.browserTypeDocument;
     }
-    return '文件';
+    return l10n.browserTypeFile;
   }
 }
 

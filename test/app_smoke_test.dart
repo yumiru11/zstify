@@ -13,7 +13,9 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() {
-    SharedPreferences.setMockInitialValues({});
+    // Pin the UI language so assertions stay deterministic regardless of the
+    // host locale the test runner uses.
+    SharedPreferences.setMockInitialValues({'language_code': 'zh'});
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
       const MethodChannel('dev.zstify.app/progress'),
       (call) async => null,
@@ -94,5 +96,32 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     expect(tester.takeException(), isNull);
     expect(find.text('深色模式'), findsOneWidget);
+  });
+
+  testWidgets('switching the language updates the UI immediately', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+
+    final (settings, history, task) = await createControllers();
+    await tester.pumpWidget(ZstifyApp(settings: settings, history: history, task: task));
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text('压缩'), findsOneWidget);
+
+    await settings.setLanguageCode('ja');
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(tester.takeException(), isNull);
+    expect(find.text('圧縮'), findsOneWidget);
+    expect(find.text('解凍'), findsOneWidget);
+
+    await settings.setLanguageCode('en');
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text('Compress'), findsOneWidget);
+    expect(find.text('Extract'), findsOneWidget);
+
+    await settings.setLanguageCode('ko');
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text('압축'), findsOneWidget);
+    expect(find.text('압축 풀기'), findsOneWidget);
   });
 }

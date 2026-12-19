@@ -91,13 +91,18 @@ class HistoryController extends ChangeNotifier {
       outputBytes: (result['outputBytes'] as num?)?.toInt() ?? 0,
       elapsedMs: (result['elapsedMs'] as num?)?.toInt() ?? 0,
       timestamp: now.millisecondsSinceEpoch,
-      summary: '${archiveType == 'tar.zst' ? 'TAR + Zstandard' : 'Zstandard'} · 等级 $level · 校验和${checksum ? '开' : '关'} · 线程 $threads${ldm ? ' · LDM' : ''}${hasDict ? ' · 字典' : ''}',
+      summary: '',
       ratio: (result['ratio'] as num?)?.toDouble() ?? 0,
       savedPercent: (result['savedPercent'] as num?)?.toDouble() ?? 0,
       archiveType: archiveType,
       level: level,
       outputCount: 1,
       isDirectory: false,
+      summaryVersion: 1,
+      checksum: checksum,
+      threads: threads,
+      ldm: ldm,
+      hasDict: hasDict,
     );
     _entries.insert(0, entry);
     if (_entries.length > _maxEntries) _entries.removeRange(_maxEntries, _entries.length);
@@ -111,9 +116,7 @@ class HistoryController extends ChangeNotifier {
     final outputs = rawOutputs.whereType<Map<Object?, Object?>>().toList(growable: false);
     final first = outputs.isNotEmpty ? outputs.first : null;
     final count = outputs.length;
-    final name = first == null
-        ? '解压结果'
-        : (count == 1 ? (first['name'] as String? ?? '解压结果') : '$count 个输出');
+    final name = first == null ? '' : (first['name'] as String? ?? '');
     final displayPath = first == null ? '' : (first['displayPath'] as String? ?? '');
     final compressed = (result['compressedBytes'] as num?)?.toInt() ?? 0;
     final bytesExtracted = (result['bytesExtracted'] as num?)?.toInt() ?? 0;
@@ -121,27 +124,26 @@ class HistoryController extends ChangeNotifier {
     final skippedArchives = (result['skippedArchives'] as num?)?.toInt() ?? 0;
     final skippedEntries = (result['skippedEntries'] as num?)?.toInt() ?? 0;
     final expansion = compressed > 0 && bytesExtracted > 0 ? bytesExtracted / compressed : 0.0;
-    final summaryParts = <String>[
-      '解压 $files 个文件',
-      '冲突策略：${options.conflictOption.label}',
-      if (options.hasDictionary) '使用字典',
-      if (skippedArchives > 0) '跳过 $skippedArchives 个归档',
-      if (skippedEntries > 0) '跳过 $skippedEntries 项',
-    ];
     final entry = HistoryEntry(
       id: 'h_${now.microsecondsSinceEpoch}',
       type: 'extract',
       name: name,
-      displayPath: count > 1 && displayPath.isNotEmpty ? '$displayPath 等' : displayPath,
+      displayPath: displayPath,
       uri: first == null ? '' : (first['uri'] as String? ?? ''),
       inputBytes: compressed,
       outputBytes: bytesExtracted,
       elapsedMs: (result['elapsedMs'] as num?)?.toInt() ?? 0,
       timestamp: now.millisecondsSinceEpoch,
-      summary: summaryParts.join(' · '),
+      summary: '',
       ratio: expansion,
       outputCount: count,
       isDirectory: first == null ? true : (first['isDirectory'] as bool? ?? false),
+      summaryVersion: 1,
+      hasDict: options.hasDictionary,
+      conflict: options.conflict,
+      filesExtracted: files,
+      skippedArchives: skippedArchives,
+      skippedEntries: skippedEntries,
     );
     _entries.insert(0, entry);
     if (_entries.length > _maxEntries) _entries.removeRange(_maxEntries, _entries.length);

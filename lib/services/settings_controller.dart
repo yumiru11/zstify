@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../l10n/l10n.dart';
 import '../models/models.dart';
 import 'palette_service.dart';
 
@@ -27,6 +28,7 @@ class SettingsController extends ChangeNotifier {
   String? _outputTreeName;
   String? _lastPickerPath;
   bool _extracting = false;
+  String? _languageCode;
 
   bool get loaded => _loaded;
   ThemeMode get themeMode => _themeMode;
@@ -50,7 +52,14 @@ class SettingsController extends ChangeNotifier {
   bool get hasMonet => _monetSeedArgb != null;
   String? get outputTreeUri => _outputTreeUri;
   String? get outputTreeName => _outputTreeName;
-  String get outputDisplayName => _outputTreeUri == null ? '应用目录/Zstify' : (_outputTreeName ?? '自定义文件夹');
+  String outputDisplayName(AppLocalizations l10n) =>
+      _outputTreeUri == null ? l10n.commonDefaultOutputLocation : (_outputTreeName ?? l10n.commonCustomFolder);
+
+  /// Language chosen in settings; `null` follows the system locale.
+  String? get languageCode => _languageCode;
+  Locale? get localeOverride => _languageCode == null ? null : Locale(_languageCode!);
+
+  static const List<String> supportedLanguageCodes = ['zh', 'en', 'ja', 'ko'];
   String? get lastPickerPath => _lastPickerPath;
 
   Color get presetColor => kSeedPresets[_presetIndex.clamp(0, kSeedPresets.length - 1)].color;
@@ -122,7 +131,12 @@ class SettingsController extends ChangeNotifier {
       }
     }
     _outputTreeUri = _prefs.getString('output_tree_uri');
-    _outputTreeName = _prefs.getString('output_tree_name');
+    final treeName = _prefs.getString('output_tree_name');
+    // Older builds stored the Chinese fallback label itself; treat it as unset
+    // so the label can be localized at render time.
+    _outputTreeName = (treeName == null || treeName == '自定义文件夹') ? null : treeName;
+    final language = _prefs.getString('language_code');
+    _languageCode = supportedLanguageCodes.contains(language) ? language : null;
     _lastPickerPath = _prefs.getString('last_picker_path');
     if (_backgroundPath != null && _monetSeedArgb == null) {
       await _extractMonet(switchSource: false, notify: false);
@@ -263,6 +277,18 @@ class SettingsController extends ChangeNotifier {
     await _saveAppearance();
   }
 
+  Future<void> setLanguageCode(String? code) async {
+    final next = supportedLanguageCodes.contains(code) ? code : null;
+    if (next == _languageCode) return;
+    _languageCode = next;
+    notifyListeners();
+    if (next == null) {
+      await _prefs.remove('language_code');
+    } else {
+      await _prefs.setString('language_code', next);
+    }
+  }
+
   Future<void> setLastPickerPath(String path) async {
     if (_lastPickerPath == path) return;
     _lastPickerPath = path;
@@ -278,7 +304,11 @@ class SettingsController extends ChangeNotifier {
       await _prefs.remove('output_tree_name');
     } else {
       await _prefs.setString('output_tree_uri', uri);
-      await _prefs.setString('output_tree_name', name ?? '自定义文件夹');
+      if (name == null) {
+        await _prefs.remove('output_tree_name');
+      } else {
+        await _prefs.setString('output_tree_name', name);
+      }
     }
   }
 

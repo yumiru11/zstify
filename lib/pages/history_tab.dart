@@ -5,6 +5,7 @@ import '../theme/app_theme.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../core/formatters.dart';
+import '../l10n/l10n.dart';
 import '../models/models.dart';
 import '../services/app_scope.dart';
 import '../services/history_controller.dart';
@@ -25,16 +26,17 @@ class HistoryTab extends StatefulWidget {
 
 class _HistoryTabState extends State<HistoryTab> {
   Future<void> _confirmClear(HistoryController history) async {
+    final l10n = context.l10n;
     final ok = await showDialog<bool>(
       context: context,
       barrierColor: appModalBarrierColor(context),
       builder: (ctx) => AlertDialog(
         icon: const SymIcon(Symbols.delete_sweep_rounded, size: 28),
-        title: const Text('清空全部记录？'),
-        content: const Text('这会删除所有压缩与解压记录，不会删除实际文件。'),
+        title: Text(l10n.historyClearTitle),
+        content: Text(l10n.historyClearBody),
         actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('取消')),
-          FilledButton(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('清空')),
+          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(l10n.commonCancel)),
+          FilledButton(onPressed: () => Navigator.of(ctx).pop(true), child: Text(l10n.commonClear)),
         ],
       ),
     );
@@ -45,6 +47,7 @@ class _HistoryTabState extends State<HistoryTab> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final l10n = context.l10n;
     final history = AppScope.of(context).history;
     return AnimatedBuilder(
       animation: history,
@@ -56,8 +59,8 @@ class _HistoryTabState extends State<HistoryTab> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               TabHeader(
-                title: '操作记录',
-                subtitle: '最近的压缩与解压足迹',
+                title: l10n.historyTitle,
+                subtitle: l10n.historySubtitle,
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -65,12 +68,12 @@ class _HistoryTabState extends State<HistoryTab> {
                       TextButton(
                         onPressed: () => _confirmClear(history),
                         style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
-                        child: const Text('清空'),
+                        child: Text(l10n.commonClear),
                       ),
                     IconButton.filledTonal(
                       onPressed: widget.onOpenAppearance,
                       icon: const SymIcon(Symbols.palette_rounded, size: 22),
-                      tooltip: '外观与主题',
+                      tooltip: l10n.commonAppearanceTooltip,
                     ),
                   ],
                 ),
@@ -95,6 +98,7 @@ class _HistoryTabState extends State<HistoryTab> {
   }
 
   Widget _buildEmpty(ThemeData theme, ColorScheme scheme) {
+    final l10n = context.l10n;
     return M3Card(
       padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 40),
       child: Column(
@@ -108,7 +112,7 @@ class _HistoryTabState extends State<HistoryTab> {
           ),
           const SizedBox(height: 18),
           Text(
-            '还没有记录',
+            l10n.historyEmptyTitle,
             style: theme.textTheme.titleMediumEmphasized!.copyWith(
               fontWeight: FontWeight.w800,
               color: scheme.onSurface,
@@ -116,7 +120,7 @@ class _HistoryTabState extends State<HistoryTab> {
           ),
           const SizedBox(height: 6),
           Text(
-            '完成一次压缩或解压后，会在这里留下足迹',
+            l10n.historyEmptyBody,
             textAlign: TextAlign.center,
             style: theme.textTheme.bodySmall?.copyWith(
               color: scheme.onSurfaceVariant,
@@ -130,6 +134,7 @@ class _HistoryTabState extends State<HistoryTab> {
   }
 
   Widget _buildOverview(HistoryController history, ThemeData theme, ColorScheme scheme) {
+    final l10n = context.l10n;
     return M3Card(
       tone: CardTone.primary,
       padding: const EdgeInsets.all(20),
@@ -141,7 +146,7 @@ class _HistoryTabState extends State<HistoryTab> {
               SymIcon(Symbols.auto_awesome_rounded, size: 18, color: scheme.onPrimaryContainer, fill: 1),
               const SizedBox(width: 8),
               Text(
-                '压缩成绩单',
+                l10n.historyReportTitle,
                 style: theme.textTheme.titleMediumEmphasized!.copyWith(
                   fontWeight: FontWeight.w800,
                   color: scheme.onPrimaryContainer,
@@ -154,21 +159,21 @@ class _HistoryTabState extends State<HistoryTab> {
             children: [
               Expanded(
                 child: _OverviewStat(
-                  label: '累计节省',
+                  label: l10n.historyTotalSaved,
                   value: formatBytes(history.totalSavedBytes),
                   color: scheme.onPrimaryContainer,
                 ),
               ),
               Expanded(
                 child: _OverviewStat(
-                  label: '平均压缩比',
+                  label: l10n.historyAvgRatio,
                   value: history.averageRatio > 0 ? formatRatio(history.averageRatio) : '—',
                   color: scheme.onPrimaryContainer,
                 ),
               ),
               Expanded(
                 child: _OverviewStat(
-                  label: '操作次数',
+                  label: l10n.historyTotalOps,
                   value: '${history.totalOps}',
                   color: scheme.onPrimaryContainer,
                 ),
@@ -181,6 +186,7 @@ class _HistoryTabState extends State<HistoryTab> {
   }
 
   Widget _buildEntryCard(HistoryEntry entry, HistoryController history, ThemeData theme, ColorScheme scheme) {
+    final l10n = context.l10n;
     final isCompress = entry.isCompress;
     final badgeBg = isCompress ? scheme.primaryContainer : scheme.tertiaryContainer;
     final badgeFg = isCompress ? scheme.onPrimaryContainer : scheme.onTertiaryContainer;
@@ -207,7 +213,7 @@ class _HistoryTabState extends State<HistoryTab> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      entry.name,
+                      l10n.historyRecordTitle(entry),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.titleSmallEmphasized!.copyWith(
@@ -217,7 +223,7 @@ class _HistoryTabState extends State<HistoryTab> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      formatShortTime(entry.timestamp),
+                      formatShortTime(entry.timestamp, l10n),
                       style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
                     ),
                   ],
@@ -232,7 +238,7 @@ class _HistoryTabState extends State<HistoryTab> {
           ),
           const SizedBox(height: 10),
           Text(
-            entry.summary,
+            l10n.historySummary(entry),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: theme.textTheme.bodySmall?.copyWith(
@@ -251,13 +257,13 @@ class _HistoryTabState extends State<HistoryTab> {
                     TonePill(
                       dense: true,
                       label: entry.savedPercent >= 0
-                          ? '节省 ${formatPercent(entry.savedPercent)}'
-                          : '增加 ${formatPercent(entry.savedPercent.abs())}',
+                          ? l10n.historySaved(formatPercent(entry.savedPercent))
+                          : l10n.historyIncreased(formatPercent(entry.savedPercent.abs())),
                     ),
                     TonePill(dense: true, label: '${formatBytes(entry.inputBytes)} → ${formatBytes(entry.outputBytes)}'),
                   ]
                 : [
-                    TonePill(dense: true, icon: Symbols.unarchive_rounded, label: '解压 ${entry.outputCount} 项'),
+                    TonePill(dense: true, icon: Symbols.unarchive_rounded, label: l10n.historyExtractedItems(entry.outputCount)),
                     TonePill(dense: true, label: '${formatBytes(entry.inputBytes)} → ${formatBytes(entry.outputBytes)}'),
                   ],
           ),
@@ -336,6 +342,7 @@ class _HistoryDetailSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final l10n = context.l10n;
     final isCompress = entry.isCompress;
     final canPreview = isCompress && entry.uri.isNotEmpty;
     final canShare = entry.uri.isNotEmpty && !entry.isDirectory;
@@ -343,18 +350,23 @@ class _HistoryDetailSheet extends StatelessWidget {
 
     final metrics = <(String, String)>[
       if (isCompress) ...[
-        ('原始大小', formatBytes(entry.inputBytes)),
-        ('压缩后', formatBytes(entry.outputBytes)),
-        ('压缩比', formatRatio(entry.effectiveRatio)),
-        ('节省空间', entry.savedPercent >= 0 ? formatPercent(entry.savedPercent) : '增加 ${formatPercent(entry.savedPercent.abs())}'),
-        ('用时', formatDuration(entry.elapsedMs)),
-        ('归档结构', entry.archiveType == 'tar.zst' ? 'TAR + Zstandard' : 'Zstandard'),
+        (l10n.historyMetricOriginal, formatBytes(entry.inputBytes)),
+        (l10n.historyMetricCompressed, formatBytes(entry.outputBytes)),
+        (l10n.historyMetricRatio, formatRatio(entry.effectiveRatio)),
+        (
+          l10n.historyMetricSaved,
+          entry.savedPercent >= 0
+              ? formatPercent(entry.savedPercent)
+              : l10n.historyIncreased(formatPercent(entry.savedPercent.abs())),
+        ),
+        (l10n.historyMetricElapsed, formatDuration(entry.elapsedMs, l10n)),
+        (l10n.historyMetricArchiveType, entry.archiveType == 'tar.zst' ? 'TAR + Zstandard' : 'Zstandard'),
       ] else ...[
-        ('归档大小', formatBytes(entry.inputBytes)),
-        ('解压后', formatBytes(entry.outputBytes)),
-        ('输出数量', '${entry.outputCount} 项'),
-        ('用时', formatDuration(entry.elapsedMs)),
-        ('结果类型', entry.isDirectory ? '文件夹' : '文件'),
+        (l10n.historyMetricArchiveSize, formatBytes(entry.inputBytes)),
+        (l10n.historyMetricExtracted, formatBytes(entry.outputBytes)),
+        (l10n.historyMetricOutputCount, l10n.historyCountItems(entry.outputCount)),
+        (l10n.historyMetricElapsed, formatDuration(entry.elapsedMs, l10n)),
+        (l10n.historyMetricResultType, entry.isDirectory ? l10n.commonFolder : l10n.commonFile),
       ],
     ];
 
@@ -380,7 +392,7 @@ class _HistoryDetailSheet extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        entry.name,
+                        l10n.historyRecordTitle(entry),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.titleLargeEmphasized!.copyWith(
@@ -390,7 +402,10 @@ class _HistoryDetailSheet extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        '${isCompress ? '压缩记录' : '解压记录'} · ${formatShortTime(entry.timestamp)}',
+                        l10n.historyRecordHeader(
+                          isCompress ? l10n.historyRecordCompress : l10n.historyRecordExtract,
+                          formatShortTime(entry.timestamp, l10n),
+                        ),
                         style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant, fontWeight: FontWeight.w500),
                       ),
                     ],
@@ -457,7 +472,7 @@ class _HistoryDetailSheet extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '保存位置',
+                          l10n.historySavedLocation,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: scheme.onSurfaceVariant,
                             fontWeight: FontWeight.w600,
@@ -465,7 +480,7 @@ class _HistoryDetailSheet extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          entry.displayPath.isEmpty ? '—' : entry.displayPath,
+                          entry.displayPath.isEmpty ? '—' : l10n.historyRecordPath(entry),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.labelLarge?.copyWith(
@@ -481,10 +496,10 @@ class _HistoryDetailSheet extends StatelessWidget {
                         ? null
                         : () async {
                             await Clipboard.setData(ClipboardData(text: entry.displayPath));
-                            if (context.mounted) _toast(context, '路径已复制');
+                            if (context.mounted) _toast(context, l10n.historyPathCopied);
                           },
                     icon: const SymIcon(Symbols.content_copy_rounded, size: 20),
-                    tooltip: '复制路径',
+                    tooltip: l10n.historyCopyPath,
                   ),
                 ],
               ),
@@ -493,7 +508,7 @@ class _HistoryDetailSheet extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4),
               child: Text(
-                entry.summary,
+                l10n.historySummary(entry),
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: scheme.onSurfaceVariant,
                   height: 1.45,
@@ -512,7 +527,7 @@ class _HistoryDetailSheet extends StatelessWidget {
                   );
                 },
                 icon: const SymIcon(Symbols.visibility_rounded, size: 20),
-                label: const Text('预览归档'),
+                label: Text(l10n.historyPreviewArchive),
               ),
               const SizedBox(height: 10),
             ],
@@ -522,12 +537,12 @@ class _HistoryDetailSheet extends StatelessWidget {
                   final ok = await NativeService.instance.shareFile(
                     uri: entry.uri,
                     mime: mimeFromName(entry.name),
-                    title: '分享 ${entry.name}',
+                    title: l10n.historyShareTitle(entry.name),
                   );
-                  if (!ok && context.mounted) _toast(context, '无法分享这个文件');
+                  if (!ok && context.mounted) _toast(context, l10n.historyCannotShare);
                 },
                 icon: const SymIcon(Symbols.share_rounded, size: 20),
-                label: const Text('分享文件'),
+                label: Text(l10n.historyShareFile),
               ),
               const SizedBox(height: 10),
             ],
@@ -538,10 +553,10 @@ class _HistoryDetailSheet extends StatelessWidget {
                     uri: entry.uri,
                     mime: mimeFromName(entry.name),
                   );
-                  if (!ok && context.mounted) _toast(context, '没有可打开此文件的应用');
+                  if (!ok && context.mounted) _toast(context, l10n.historyNoAppOpen);
                 },
                 icon: const SymIcon(Symbols.open_in_new_rounded, size: 20),
-                label: const Text('打开文件'),
+                label: Text(l10n.historyOpenFile),
               ),
               const SizedBox(height: 10),
             ],
@@ -552,7 +567,7 @@ class _HistoryDetailSheet extends StatelessWidget {
               },
               style: TextButton.styleFrom(foregroundColor: scheme.error),
               icon: const SymIcon(Symbols.delete_rounded, size: 20),
-              label: const Text('删除这条记录'),
+              label: Text(l10n.historyDeleteRecord),
             ),
           ],
         ),

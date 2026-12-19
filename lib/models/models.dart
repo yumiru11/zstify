@@ -33,40 +33,36 @@ class PickedItem {
 }
 
 class LevelPreset {
-  const LevelPreset(this.label, this.level, this.description, this.icon);
-  final String label;
+  const LevelPreset(this.level, this.icon);
   final int level;
-  final String description;
   final IconData icon;
 }
 
 const List<LevelPreset> kLevelPresets = [
-  LevelPreset('极速', 1, '速度优先', Symbols.bolt_rounded),
-  LevelPreset('快速', 3, '日常首选', Symbols.speed_rounded),
-  LevelPreset('均衡', 9, '体积与速度平衡', Symbols.balance_rounded),
-  LevelPreset('高压缩', 15, '更小体积', Symbols.compress_rounded),
-  LevelPreset('极致', 19, '较慢，换更小体积', Symbols.diamond_rounded),
-  LevelPreset('疯狂', 22, '追求压缩极限', Symbols.local_fire_department_rounded),
+  LevelPreset(1, Symbols.bolt_rounded),
+  LevelPreset(3, Symbols.speed_rounded),
+  LevelPreset(9, Symbols.balance_rounded),
+  LevelPreset(15, Symbols.compress_rounded),
+  LevelPreset(19, Symbols.diamond_rounded),
+  LevelPreset(22, Symbols.local_fire_department_rounded),
 ];
 
 class StrategyOption {
-  const StrategyOption(this.value, this.label, this.description);
+  const StrategyOption(this.value);
   final int value;
-  final String label;
-  final String description;
 }
 
 const List<StrategyOption> kStrategies = [
-  StrategyOption(0, '自动', '由压缩等级决定，推荐'),
-  StrategyOption(1, '快速 fast', '速度最快，压缩率较低'),
-  StrategyOption(2, '双快速 dfast', '快速且压缩率略好'),
-  StrategyOption(3, '贪心 greedy', '逐块寻找较优匹配'),
-  StrategyOption(4, '惰性 lazy', '向前多看一步'),
-  StrategyOption(5, '惰性 2 lazy2', '向前多看两步'),
-  StrategyOption(6, '惰性二叉树 btlazy2', '二叉树搜索 + 惰性匹配'),
-  StrategyOption(7, '最优二叉树 btopt', '以最优解析为目标'),
-  StrategyOption(8, '超优二叉树 btultra', '更深搜索，速度更慢'),
-  StrategyOption(9, '极致二叉树 btultra2', '最强搜索，速度最慢'),
+  StrategyOption(0),
+  StrategyOption(1),
+  StrategyOption(2),
+  StrategyOption(3),
+  StrategyOption(4),
+  StrategyOption(5),
+  StrategyOption(6),
+  StrategyOption(7),
+  StrategyOption(8),
+  StrategyOption(9),
 ];
 
 class CompressOptions {
@@ -108,18 +104,6 @@ class CompressOptions {
   bool get isExpertCustomized =>
       windowLog > 0 || strategy > 0 || hashLog > 0 || chainLog > 0 || searchLog > 0 || minMatch > 0 || targetLength > 0;
   bool get isHighLevel => level >= 19;
-
-  /// Label aligned with the preset stops in [kLevelPresets].
-  String get levelLabel {
-    if (level <= 2) return '极速';
-    if (level <= 4) return '快速';
-    if (level <= 9) return '均衡';
-    if (level <= 15) return '高压缩';
-    if (level <= 19) return '极致';
-    return '疯狂';
-  }
-
-  String get strategyLabel => kStrategies.firstWhere((s) => s.value == strategy, orElse: () => kStrategies.first).label;
 
   CompressOptions copyWith({
     int? level,
@@ -177,17 +161,15 @@ class CompressOptions {
 }
 
 class ConflictOption {
-  const ConflictOption(this.value, this.label, this.description, this.icon);
+  const ConflictOption(this.value, this.icon);
   final String value;
-  final String label;
-  final String description;
   final IconData icon;
 }
 
 const List<ConflictOption> kConflictOptions = [
-  ConflictOption('rename', '自动重命名', '保留两份文件，新文件追加序号', Symbols.drive_file_rename_outline_rounded),
-  ConflictOption('overwrite', '覆盖', '用解压结果替换同名文件', Symbols.sync_rounded),
-  ConflictOption('skip', '跳过', '保留已有文件，不写入同名项', Symbols.skip_next_rounded),
+  ConflictOption('rename', Symbols.drive_file_rename_outline_rounded),
+  ConflictOption('overwrite', Symbols.sync_rounded),
+  ConflictOption('skip', Symbols.skip_next_rounded),
 ];
 
 class ExtractOptions {
@@ -202,9 +184,6 @@ class ExtractOptions {
   final String? dictionaryName;
 
   bool get hasDictionary => dictionaryUri != null && dictionaryUri!.isNotEmpty;
-
-  ConflictOption get conflictOption =>
-      kConflictOptions.firstWhere((o) => o.value == conflict, orElse: () => kConflictOptions.first);
 
   ExtractOptions copyWith({
     String? conflict,
@@ -405,6 +384,15 @@ class HistoryEntry {
     this.level,
     this.outputCount = 1,
     this.isDirectory = false,
+    this.summaryVersion = 0,
+    this.checksum = true,
+    this.threads = 1,
+    this.ldm = false,
+    this.hasDict = false,
+    this.conflict,
+    this.filesExtracted = 0,
+    this.skippedArchives = 0,
+    this.skippedEntries = 0,
   });
 
   final String id;
@@ -423,6 +411,19 @@ class HistoryEntry {
   final int? level;
   final int outputCount;
   final bool isDirectory;
+
+  /// 0 = legacy record whose [summary] was stored as display text.
+  /// 1 = structured fields below are present and the summary is localized
+  /// when rendered.
+  final int summaryVersion;
+  final bool checksum;
+  final int threads;
+  final bool ldm;
+  final bool hasDict;
+  final String? conflict;
+  final int filesExtracted;
+  final int skippedArchives;
+  final int skippedEntries;
 
   bool get isCompress => type == 'compress';
   double get effectiveRatio {
@@ -448,6 +449,15 @@ class HistoryEntry {
         'level': level,
         'outputCount': outputCount,
         'isDirectory': isDirectory,
+        'summaryVersion': summaryVersion,
+        'checksum': checksum,
+        'threads': threads,
+        'ldm': ldm,
+        'hasDict': hasDict,
+        'conflict': conflict,
+        'filesExtracted': filesExtracted,
+        'skippedArchives': skippedArchives,
+        'skippedEntries': skippedEntries,
       };
 
   factory HistoryEntry.fromJson(Map<String, Object?> json) => HistoryEntry(
@@ -467,6 +477,15 @@ class HistoryEntry {
         level: (json['level'] as num?)?.toInt(),
         outputCount: (json['outputCount'] as num?)?.toInt() ?? 1,
         isDirectory: json['isDirectory'] as bool? ?? false,
+        summaryVersion: (json['summaryVersion'] as num?)?.toInt() ?? 0,
+        checksum: json['checksum'] as bool? ?? true,
+        threads: (json['threads'] as num?)?.toInt() ?? 1,
+        ldm: json['ldm'] as bool? ?? false,
+        hasDict: json['hasDict'] as bool? ?? false,
+        conflict: json['conflict'] as String?,
+        filesExtracted: (json['filesExtracted'] as num?)?.toInt() ?? 0,
+        skippedArchives: (json['skippedArchives'] as num?)?.toInt() ?? 0,
+        skippedEntries: (json['skippedEntries'] as num?)?.toInt() ?? 0,
       );
 }
 
@@ -477,68 +496,49 @@ class HistoryEntry {
 enum ColorSource { monet, preset, dynamic }
 
 class SeedPreset {
-  const SeedPreset(this.name, this.color, this.description);
-  final String name;
+  const SeedPreset(this.color);
   final Color color;
-  final String description;
 }
 
 const List<SeedPreset> kSeedPresets = [
-  SeedPreset('靛紫', Color(0xFF6750A4), 'Material 基线'),
-  SeedPreset('莓果', Color(0xFFB3275B), '浓郁热烈'),
-  SeedPreset('珊瑚', Color(0xFFE05A47), '温暖明亮'),
-  SeedPreset('琥珀', Color(0xFFD98A00), '阳光饱满'),
-  SeedPreset('苔绿', Color(0xFF5E8C31), '自然清新'),
-  SeedPreset('松石', Color(0xFF00897B), '冷静通透'),
-  SeedPreset('海蓝', Color(0xFF0B7FAB), '清澈舒展'),
-  SeedPreset('群青', Color(0xFF3F51B5), '沉稳理性'),
-  SeedPreset('紫罗兰', Color(0xFF7B4DBB), '梦幻活泼'),
-  SeedPreset('玫瑰', Color(0xFFC2185B), '柔和鲜明'),
-  SeedPreset('摩卡', Color(0xFF8D6E63), '温润质朴'),
-  SeedPreset('橄榄', Color(0xFF7C8A1E), '复古生机'),
+  SeedPreset(Color(0xFF6750A4)),
+  SeedPreset(Color(0xFFB3275B)),
+  SeedPreset(Color(0xFFE05A47)),
+  SeedPreset(Color(0xFFD98A00)),
+  SeedPreset(Color(0xFF5E8C31)),
+  SeedPreset(Color(0xFF00897B)),
+  SeedPreset(Color(0xFF0B7FAB)),
+  SeedPreset(Color(0xFF3F51B5)),
+  SeedPreset(Color(0xFF7B4DBB)),
+  SeedPreset(Color(0xFFC2185B)),
+  SeedPreset(Color(0xFF8D6E63)),
+  SeedPreset(Color(0xFF7C8A1E)),
 ];
 
 class SchemeVariantOption {
-  const SchemeVariantOption(this.variant, this.label, this.description);
+  const SchemeVariantOption(this.variant);
   final DynamicSchemeVariant variant;
-  final String label;
-  final String description;
 }
 
 const List<SchemeVariantOption> kSchemeVariants = [
-  SchemeVariantOption(DynamicSchemeVariant.tonalSpot, '色调', '经典 Material You 柔和配色'),
-  SchemeVariantOption(DynamicSchemeVariant.expressive, '表现力', '色相偏移，活泼有趣'),
-  SchemeVariantOption(DynamicSchemeVariant.vibrant, '活力', '高彩度，鲜明大胆'),
-  SchemeVariantOption(DynamicSchemeVariant.content, '内容', '贴近种子色本身'),
-  SchemeVariantOption(DynamicSchemeVariant.fidelity, '保真', '高彩度并保留种子色'),
-  SchemeVariantOption(DynamicSchemeVariant.neutral, '中性', '近乎灰调，克制安静'),
-  SchemeVariantOption(DynamicSchemeVariant.monochrome, '单色', '纯灰度，极简'),
-  SchemeVariantOption(DynamicSchemeVariant.rainbow, '彩虹', '跳跃的玩味配色'),
-  SchemeVariantOption(DynamicSchemeVariant.fruitSalad, '果萃', '清爽的撞色组合'),
+  SchemeVariantOption(DynamicSchemeVariant.tonalSpot),
+  SchemeVariantOption(DynamicSchemeVariant.expressive),
+  SchemeVariantOption(DynamicSchemeVariant.vibrant),
+  SchemeVariantOption(DynamicSchemeVariant.content),
+  SchemeVariantOption(DynamicSchemeVariant.fidelity),
+  SchemeVariantOption(DynamicSchemeVariant.neutral),
+  SchemeVariantOption(DynamicSchemeVariant.monochrome),
+  SchemeVariantOption(DynamicSchemeVariant.rainbow),
+  SchemeVariantOption(DynamicSchemeVariant.fruitSalad),
 ];
 
 class ContrastOption {
-  const ContrastOption(this.value, this.label);
+  const ContrastOption(this.value);
   final double value;
-  final String label;
 }
 
 const List<ContrastOption> kContrastOptions = [
-  ContrastOption(0.0, '标准'),
-  ContrastOption(0.5, '中等'),
-  ContrastOption(1.0, '高'),
+  ContrastOption(0.0),
+  ContrastOption(0.5),
+  ContrastOption(1.0),
 ];
-
-extension ColorSourceLabel on ColorSource {
-  String get label => switch (this) {
-        ColorSource.monet => '背景取色',
-        ColorSource.preset => '预设色',
-        ColorSource.dynamic => '系统动态',
-      };
-
-  String get description => switch (this) {
-        ColorSource.monet => 'Monet 算法从背景图提取主题色',
-        ColorSource.preset => '从精选的 Material 种子色中选择',
-        ColorSource.dynamic => '跟随 Android 12+ 壁纸动态取色',
-      };
-}

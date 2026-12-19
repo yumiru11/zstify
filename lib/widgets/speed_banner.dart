@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
+import '../l10n/l10n.dart';
 import '../services/native_service.dart';
 import 'm3_card.dart';
 import 'sym_icon.dart';
@@ -49,6 +50,7 @@ class _SpeedAccessBannerState extends State<SpeedAccessBanner> with WidgetsBindi
   Widget build(BuildContext context) {
     if (_granted) return const SizedBox.shrink();
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: M3Card(
@@ -62,10 +64,10 @@ class _SpeedAccessBannerState extends State<SpeedAccessBanner> with WidgetsBindi
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('开启高速模式', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+                  Text(l10n.speedTitle, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
                   const SizedBox(height: 2),
                   Text(
-                    '授予“所有文件访问权限”后直接读写文件，压缩速度可提升 10 倍以上；未授权时自动回退到系统选择器通道。',
+                    l10n.speedDesc,
                     style: theme.textTheme.bodySmall,
                   ),
                 ],
@@ -74,7 +76,7 @@ class _SpeedAccessBannerState extends State<SpeedAccessBanner> with WidgetsBindi
             const SizedBox(width: 8),
             FilledButton.tonal(
               onPressed: () => NativeService.instance.requestAllFilesAccess(),
-              child: const Text('去授权'),
+              child: Text(l10n.browserGrant),
             ),
           ],
         ),

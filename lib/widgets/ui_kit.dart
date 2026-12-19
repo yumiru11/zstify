@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../core/layout.dart';
+import '../l10n/l10n.dart';
 import '../theme/app_theme.dart';
 import 'sym_icon.dart';
 
@@ -208,7 +209,7 @@ class DestinationRow extends StatelessWidget {
     this.icon = Symbols.folder_open_rounded,
     this.onChange,
     this.onReset,
-    this.changeLabel = '更改',
+    this.changeLabel,
   });
 
   final String label;
@@ -216,7 +217,7 @@ class DestinationRow extends StatelessWidget {
   final IconData icon;
   final VoidCallback? onChange;
   final VoidCallback? onReset;
-  final String changeLabel;
+  final String? changeLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -258,7 +259,7 @@ class DestinationRow extends StatelessWidget {
           IconButton(
             onPressed: onReset,
             icon: const SymIcon(Symbols.restart_alt_rounded, size: 20),
-            tooltip: '恢复默认位置',
+            tooltip: context.l10n.commonResetLocationTooltip,
           ),
         if (onChange != null)
           FilledButton.tonal(
@@ -267,7 +268,7 @@ class DestinationRow extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               minimumSize: const Size(0, 40),
             ),
-            child: Text(changeLabel),
+            child: Text(changeLabel ?? context.l10n.commonChange),
           ),
       ],
     );

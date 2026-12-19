@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:zstify/services/settings_controller.dart';
@@ -58,6 +59,12 @@ void main() {
                   child: ExpressiveNavBar(
                     selectedIndex: index,
                     onSelected: (next) => setState(() => index = next),
+                    destinations: const [
+                      NavDestination(icon: Symbols.compress_rounded, label: '压缩'),
+                      NavDestination(icon: Symbols.unarchive_rounded, label: '解压'),
+                      NavDestination(icon: Symbols.history_rounded, label: '记录'),
+                      NavDestination(icon: Symbols.palette_rounded, label: '外观'),
+                    ],
                   ),
                 ),
               ),

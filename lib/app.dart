@@ -2,6 +2,7 @@ import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'l10n/l10n.dart';
 import 'models/models.dart';
 import 'pages/app_shell.dart';
 import 'services/app_scope.dart';
@@ -55,6 +56,7 @@ class _ZstifyAppState extends State<ZstifyApp> {
       s.monetSeedArgb,
       s.hasBackgroundImage,
       s.backgroundPath,
+      s.languageCode,
     );
   }
 
@@ -110,9 +112,9 @@ class _ZstifyAppState extends State<ZstifyApp> {
               themeMode: settings.themeMode,
               themeAnimationDuration: const Duration(milliseconds: 320),
               themeAnimationCurve: Curves.easeOutCubic,
-              locale: const Locale('zh', 'CN'),
-              supportedLocales: const [Locale('zh', 'CN'), Locale('en', 'US')],
-              localizationsDelegates: GlobalMaterialLocalizations.delegates,
+              locale: settings.localeOverride,
+              supportedLocales: AppLocalizations.supportedLocales,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
               builder: (context, child) {
                 final brightness = Theme.of(context).brightness;
                 final isDark = brightness == Brightness.dark;

@@ -4,6 +4,7 @@ import '../theme/app_theme.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../core/formatters.dart';
+import '../l10n/l10n.dart';
 import '../models/models.dart';
 import '../services/native_service.dart';
 import '../services/picker.dart';
@@ -66,7 +67,7 @@ class _CompressAdvancedSheetState extends State<CompressAdvancedSheet> {
     if (_pickingDictionary) return;
     setState(() => _pickingDictionary = true);
     try {
-      final picked = await pickFilesSmart(context, multiple: false, title: '选择字典');
+      final picked = await pickFilesSmart(context, multiple: false, title: context.l10n.extractPickDictionaryTitle);
       if (!mounted) return;
       if (picked.isNotEmpty) {
         final item = picked.first;
@@ -74,7 +75,7 @@ class _CompressAdvancedSheetState extends State<CompressAdvancedSheet> {
       }
     } on NativeException catch (e) {
       if (!mounted) return;
-      _toast(context, e.message);
+      _toast(context, localizeNativeError(context.l10n, e.message));
     } finally {
       if (mounted) setState(() => _pickingDictionary = false);
     }
@@ -84,7 +85,8 @@ class _CompressAdvancedSheetState extends State<CompressAdvancedSheet> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final strategy = kStrategies.firstWhere((s) => s.value == _options.strategy, orElse: () => kStrategies.first);
+    final l10n = context.l10n;
+    final strategyValue = kStrategies.any((s) => s.value == _options.strategy) ? _options.strategy : 0;
     return SizedBox(
       height: MediaQuery.sizeOf(context).height * 0.9,
       child: Column(
@@ -98,7 +100,7 @@ class _CompressAdvancedSheetState extends State<CompressAdvancedSheet> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '高级压缩参数',
+                        l10n.advTitle,
                         style: theme.textTheme.titleLargeEmphasized!.copyWith(
                           fontWeight: FontWeight.w800,
                           color: scheme.onSurface,
@@ -106,13 +108,13 @@ class _CompressAdvancedSheetState extends State<CompressAdvancedSheet> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        '精细控制 Zstandard 编码器行为',
+                        l10n.advSubtitle,
                         style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant, fontWeight: FontWeight.w500),
                       ),
                     ],
                   ),
                 ),
-                TextButton(onPressed: _reset, child: const Text('恢复推荐')),
+                TextButton(onPressed: _reset, child: Text(l10n.advReset)),
               ],
             ),
           ),
@@ -121,19 +123,19 @@ class _CompressAdvancedSheetState extends State<CompressAdvancedSheet> {
               padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
               children: [
                 _GroupCard(
-                  title: '基础',
+                  title: l10n.advGroupBasic,
                   icon: Symbols.tune_rounded,
                   children: [
                     _SwitchRow(
-                      title: '内容校验和',
-                      subtitle: '在帧尾写入 xxHash64 校验和，解压时自动校验完整性；会略微增加体积',
+                      title: l10n.advChecksum,
+                      subtitle: l10n.advChecksumDesc,
                       value: _options.checksum,
                       onChanged: (v) => _update(_options.copyWith(checksum: v)),
                     ),
                     LabeledSlider(
-                      label: '线程数',
-                      valueLabel: _options.threads <= 1 ? '1（单线程）' : '${_options.threads} 线程',
-                      description: '按数据块并行压缩，通常更快；小文件收益有限',
+                      label: l10n.advThreads,
+                      valueLabel: _options.threads <= 1 ? l10n.advThreadsSingle : l10n.advThreadsValue(_options.threads),
+                      description: l10n.advThreadsDesc,
                       value: _options.threads.toDouble(),
                       min: 1,
                       max: 8,
@@ -141,8 +143,8 @@ class _CompressAdvancedSheetState extends State<CompressAdvancedSheet> {
                       onChanged: (v) => _update(_options.copyWith(threads: v.round())),
                     ),
                     _SwitchRow(
-                      title: '包含隐藏文件',
-                      subtitle: '打包文件夹时包含以 . 开头的文件与目录（仅 TAR 归档生效）',
+                      title: l10n.advIncludeHidden,
+                      subtitle: l10n.advIncludeHiddenDesc,
                       value: _options.includeHidden,
                       onChanged: (v) => _update(_options.copyWith(includeHidden: v)),
                     ),
@@ -150,20 +152,20 @@ class _CompressAdvancedSheetState extends State<CompressAdvancedSheet> {
                 ),
                 const SizedBox(height: 14),
                 _GroupCard(
-                  title: '长距离匹配（LDM）',
+                  title: l10n.advGroupLdm,
                   icon: Symbols.layers_rounded,
                   children: [
                     _SwitchRow(
-                      title: '启用长距离匹配',
-                      subtitle: '跨越大文件距离寻找重复数据，适合大归档或重复内容较多的数据；会占用更多内存',
+                      title: l10n.advLdmEnable,
+                      subtitle: l10n.advLdmEnableDesc,
                       value: _options.ldm,
                       onChanged: (v) => _update(_options.copyWith(ldm: v)),
                     ),
                     if (_options.ldm)
                       LabeledSlider(
-                        label: 'LDM 窗口日志',
-                        valueLabel: '${_options.ldmWindowLog} · ${formatBytes(1 << _options.ldmWindowLog)} 窗口',
-                        description: '更大的窗口能发现更远的重复，但需要更多内存',
+                        label: l10n.advLdmWindowLog,
+                        valueLabel: l10n.advWindowValue(_options.ldmWindowLog, formatBytes(1 << _options.ldmWindowLog)),
+                        description: l10n.advLdmWindowDesc,
                         value: _options.ldmWindowLog.toDouble(),
                         min: 20,
                         max: 27,
@@ -174,17 +176,17 @@ class _CompressAdvancedSheetState extends State<CompressAdvancedSheet> {
                 ),
                 const SizedBox(height: 14),
                 _GroupCard(
-                  title: '窗口与策略',
+                  title: l10n.advGroupWindow,
                   icon: Symbols.aspect_ratio_rounded,
                   children: [
                     _OptionalSlider(
-                      title: '窗口日志（windowLog）',
-                      description: '默认由压缩等级自动决定；手动设置后固定匹配窗口大小',
+                      title: l10n.advWindowLog,
+                      description: l10n.advWindowLogDesc,
                       value: _options.windowLog,
                       onDefaultValue: 20,
                       min: 10,
                       max: 27,
-                      labelBuilder: (v) => '$v · ${formatBytes(1 << v)} 窗口',
+                      labelBuilder: (v) => l10n.advWindowValue(v, formatBytes(1 << v)),
                       onChanged: (v) => _update(_options.copyWith(windowLog: v)),
                     ),
                     const SizedBox(height: 8),
@@ -194,7 +196,7 @@ class _CompressAdvancedSheetState extends State<CompressAdvancedSheet> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            '压缩策略',
+                            l10n.advStrategy,
                             style: theme.textTheme.labelLarge?.copyWith(color: scheme.onSurface, fontWeight: FontWeight.w700),
                           ),
                           const SizedBox(height: 8),
@@ -204,10 +206,10 @@ class _CompressAdvancedSheetState extends State<CompressAdvancedSheet> {
                             requestFocusOnTap: false,
                             expandedInsets: EdgeInsets.zero,
                             leadingIcon: const SymIcon(Symbols.speed_rounded, size: 20),
-                            label: const Text('匹配策略'),
+                            label: Text(l10n.advMatchStrategy),
                             dropdownMenuEntries: [
                               for (final option in kStrategies)
-                                DropdownMenuEntry<int>(value: option.value, label: option.label),
+                                DropdownMenuEntry<int>(value: option.value, label: l10n.strategyName(option.value)),
                             ],
                             onSelected: (value) {
                               if (value == null) return;
@@ -216,7 +218,7 @@ class _CompressAdvancedSheetState extends State<CompressAdvancedSheet> {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            strategy.description,
+                            l10n.strategyDesc(strategyValue),
                             style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant, height: 1.4),
                           ),
                         ],
@@ -238,20 +240,20 @@ class _CompressAdvancedSheetState extends State<CompressAdvancedSheet> {
                       collapsedBackgroundColor: Colors.transparent,
                       leading: SymIcon(Symbols.data_object_rounded, size: 20, color: scheme.primary, fill: 1),
                       title: Text(
-                        '专家调优',
+                        l10n.advExpert,
                         style: theme.textTheme.titleSmallEmphasized!.copyWith(
                           fontWeight: FontWeight.w800,
                           color: scheme.onSurface,
                         ),
                       ),
                       subtitle: Text(
-                        '手动覆盖哈希、搜索等内部参数',
+                        l10n.advExpertSub,
                         style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
                       ),
                       children: [
                         _OptionalSlider(
-                          title: '哈希日志（hashLog）',
-                          description: '哈希表大小，越大越容易找到长匹配',
+                          title: l10n.advHashLog,
+                          description: l10n.advHashLogDesc,
                           value: _options.hashLog,
                           onDefaultValue: 20,
                           min: 6,
@@ -259,8 +261,8 @@ class _CompressAdvancedSheetState extends State<CompressAdvancedSheet> {
                           onChanged: (v) => _update(_options.copyWith(hashLog: v)),
                         ),
                         _OptionalSlider(
-                          title: '链日志（chainLog）',
-                          description: '匹配链大小，影响搜索深度与内存占用',
+                          title: l10n.advChainLog,
+                          description: l10n.advChainLogDesc,
                           value: _options.chainLog,
                           onDefaultValue: 20,
                           min: 6,
@@ -268,8 +270,8 @@ class _CompressAdvancedSheetState extends State<CompressAdvancedSheet> {
                           onChanged: (v) => _update(_options.copyWith(chainLog: v)),
                         ),
                         _OptionalSlider(
-                          title: '搜索日志（searchLog）',
-                          description: '每步搜索的尝试次数，越大越慢但压缩率更高',
+                          title: l10n.advSearchLog,
+                          description: l10n.advSearchLogDesc,
                           value: _options.searchLog,
                           onDefaultValue: 6,
                           min: 1,
@@ -277,8 +279,8 @@ class _CompressAdvancedSheetState extends State<CompressAdvancedSheet> {
                           onChanged: (v) => _update(_options.copyWith(searchLog: v)),
                         ),
                         _OptionalSlider(
-                          title: '最小匹配（minMatch）',
-                          description: '允许的最小匹配长度，3–7',
+                          title: l10n.advMinMatch,
+                          description: l10n.advMinMatchDesc,
                           value: _options.minMatch,
                           onDefaultValue: 4,
                           min: 3,
@@ -286,20 +288,20 @@ class _CompressAdvancedSheetState extends State<CompressAdvancedSheet> {
                           onChanged: (v) => _update(_options.copyWith(minMatch: v)),
                         ),
                         _OptionalSlider(
-                          title: '目标长度（targetLength）',
-                          description: '快速策略下提前结束匹配的长度，越大压缩率略高',
+                          title: l10n.advTargetLength,
+                          description: l10n.advTargetLengthDesc,
                           value: _options.targetLength,
                           onDefaultValue: 64,
                           min: 8,
                           max: 1032,
                           step: 8,
-                          labelBuilder: (v) => '$v 字节',
+                          labelBuilder: (v) => l10n.advTargetLengthValue(v),
                           onChanged: (v) => _update(_options.copyWith(targetLength: v)),
                         ),
                         const SizedBox(height: 4),
                         InfoBanner(
                           icon: Symbols.info_rounded,
-                          text: '默认值因压缩等级而异。除非明确知道需要调什么，否则建议保持关闭。',
+                          text: l10n.advExpertNote,
                         ),
                       ],
                     ),
@@ -322,12 +324,12 @@ class _CompressAdvancedSheetState extends State<CompressAdvancedSheet> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              '压缩字典',
+                              l10n.advDictTitle,
                               style: theme.textTheme.labelLarge?.copyWith(color: scheme.onSurface, fontWeight: FontWeight.w700),
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              _options.hasDictionary ? (_options.dictionaryName ?? '已选择字典') : '未使用字典（可选）',
+                              _options.hasDictionary ? (_options.dictionaryName ?? l10n.extractDictionarySelected) : l10n.advDictNone,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
@@ -339,11 +341,11 @@ class _CompressAdvancedSheetState extends State<CompressAdvancedSheet> {
                         IconButton(
                           onPressed: () => _update(_options.copyWith(clearDictionary: true)),
                           icon: const SymIcon(Symbols.close_rounded, size: 20),
-                          tooltip: '移除字典',
+                          tooltip: l10n.extractRemoveDictionary,
                         ),
                       TextButton(
                         onPressed: _pickingDictionary ? null : _pickDictionary,
-                        child: Text(_options.hasDictionary ? '更换' : '选择'),
+                        child: Text(_options.hasDictionary ? l10n.commonChange : l10n.commonSelect),
                       ),
                     ],
                   ),
@@ -352,7 +354,7 @@ class _CompressAdvancedSheetState extends State<CompressAdvancedSheet> {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                   child: Text(
-                    '压缩字典可提升小文件的压缩率；解压时必须使用同一份字典。字典不会写入归档文件。',
+                    l10n.advDictNote,
                     style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant, height: 1.4),
                   ),
                 ),
@@ -366,7 +368,7 @@ class _CompressAdvancedSheetState extends State<CompressAdvancedSheet> {
               child: FilledButton.icon(
                 onPressed: () => Navigator.of(context).pop(),
                 icon: const SymIcon(Symbols.check_rounded, size: 20),
-                label: const Text('完成'),
+                label: Text(l10n.commonDone),
               ),
             ),
           ),

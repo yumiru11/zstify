@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 import 'm3_card.dart';
 import 'sym_icon.dart';
@@ -15,14 +14,6 @@ class NavDestination {
   final String label;
 }
 
-/// Icon literals are const so icon tree-shaking keeps them in release builds.
-const List<NavDestination> kAppDestinations = [
-  NavDestination(icon: Symbols.compress_rounded, label: '压缩'),
-  NavDestination(icon: Symbols.unarchive_rounded, label: '解压'),
-  NavDestination(icon: Symbols.history_rounded, label: '记录'),
-  NavDestination(icon: Symbols.palette_rounded, label: '外观'),
-];
-
 /// Material 3 Expressive navigation bar.
 ///
 /// A single spring drives the indicator position. Every icon derives its fill
@@ -33,7 +24,7 @@ class ExpressiveNavBar extends StatefulWidget {
     super.key,
     required this.selectedIndex,
     required this.onSelected,
-    this.destinations = kAppDestinations,
+    required this.destinations,
   });
 
   final int selectedIndex;

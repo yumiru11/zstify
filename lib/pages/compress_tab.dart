@@ -3,6 +3,7 @@ import 'package:material_symbols_icons/symbols.dart';
 
 import '../core/formatters.dart';
 import '../core/layout.dart';
+import '../l10n/l10n.dart';
 import '../models/models.dart';
 import '../services/app_scope.dart';
 import '../services/native_service.dart';
@@ -67,11 +68,11 @@ class _CompressTabState extends State<CompressTab> {
     if (_picking) return;
     setState(() => _picking = true);
     try {
-      final picked = await pickFilesSmart(context, multiple: true, title: '选择要压缩的文件');
+      final picked = await pickFilesSmart(context, multiple: true, title: context.l10n.compressPickFilesTitle);
       if (!mounted) return;
       _addItems(picked);
     } on NativeException catch (e) {
-      _toast(e.message);
+      _toast(localizeNativeError(context.l10n, e.message));
     } finally {
       if (mounted) setState(() => _picking = false);
     }
@@ -81,11 +82,11 @@ class _CompressTabState extends State<CompressTab> {
     if (_picking) return;
     setState(() => _picking = true);
     try {
-      final dir = await pickDirectorySmart(context, title: '选择要压缩的文件夹');
+      final dir = await pickDirectorySmart(context, title: context.l10n.compressPickFolderTitle);
       if (!mounted) return;
       if (dir != null) _addItems([dir]);
     } on NativeException catch (e) {
-      _toast(e.message);
+      _toast(localizeNativeError(context.l10n, e.message));
     } finally {
       if (mounted) setState(() => _picking = false);
     }
@@ -96,7 +97,7 @@ class _CompressTabState extends State<CompressTab> {
     final existing = _items.map((e) => e.uri).toSet();
     final fresh = picked.where((e) => existing.add(e.uri)).toList(growable: false);
     if (fresh.isEmpty) {
-      _toast('这些内容已经在列表中了');
+      _toast(context.l10n.compressAlreadyListed);
       return;
     }
     setState(() {
@@ -130,11 +131,12 @@ class _CompressTabState extends State<CompressTab> {
   Future<void> _chooseOutput() async {
     final settings = AppScope.of(context).settings;
     try {
-      final dir = await pickDirectorySmart(context, title: '选择保存位置');
+      final dir = await pickDirectorySmart(context, title: context.l10n.compressPickOutputTitle);
       if (dir == null) return;
       await settings.setOutputTree(uri: dir.uri, name: dir.name);
     } on NativeException catch (e) {
-      _toast(e.message);
+      if (!mounted) return;
+      _toast(localizeNativeError(context.l10n, e.message));
     }
   }
 
@@ -157,7 +159,7 @@ class _CompressTabState extends State<CompressTab> {
     if (_items.isEmpty) return;
     final scope = AppScope.of(context);
     if (scope.task.active) {
-      _toast('已有任务正在进行，请稍候');
+      _toast(context.l10n.compressBusy);
       return;
     }
     final settings = scope.settings;
@@ -184,11 +186,12 @@ class _CompressTabState extends State<CompressTab> {
     } on NativeException catch (e) {
       await sheetFuture;
       if (!mounted) return;
-      _toast(e.isCancelled ? '已取消压缩' : e.message);
+      final l10n = context.l10n;
+      _toast(e.isCancelled ? l10n.compressCancelled : localizeNativeError(l10n, e.message));
     } catch (e) {
       await sheetFuture;
       if (!mounted) return;
-      _toast('压缩失败：$e');
+      _toast(context.l10n.compressFailed('$e'));
     }
   }
 
@@ -198,6 +201,7 @@ class _CompressTabState extends State<CompressTab> {
     final scheme = theme.colorScheme;
     final settings = AppScope.of(context).settings;
     final task = AppScope.of(context).task;
+    final l10n = context.l10n;
     final hasAction = _items.isNotEmpty;
     return Stack(
       children: [
@@ -208,7 +212,7 @@ class _CompressTabState extends State<CompressTab> {
             children: [
               TabHeader(
                 title: 'Zstify',
-                subtitle: 'Zstandard 压缩工坊',
+                subtitle: l10n.compressSubtitle,
                 leading: IconBadge(
                   icon: Symbols.compress_rounded,
                   size: 46,
@@ -218,7 +222,7 @@ class _CompressTabState extends State<CompressTab> {
                 trailing: IconButton.filledTonal(
                   onPressed: widget.onOpenAppearance,
                   icon: const SymIcon(Symbols.palette_rounded, size: 22),
-                  tooltip: '外观与主题',
+                  tooltip: l10n.commonAppearanceTooltip,
                 ),
               ),
               const SizedBox(height: 18),
@@ -252,6 +256,7 @@ class _CompressTabState extends State<CompressTab> {
   }
 
   Widget _buildEmptyQueue(ThemeData theme, ColorScheme scheme) {
+    final l10n = context.l10n;
     return Column(
       children: [
         const SizedBox(height: 6),
@@ -264,13 +269,13 @@ class _CompressTabState extends State<CompressTab> {
         ),
         const SizedBox(height: 16),
         Text(
-          '选择要压缩的内容',
+          l10n.compressEmptyTitle,
           textAlign: TextAlign.center,
           style: theme.textTheme.titleLargeEmphasized!.copyWith(fontWeight: FontWeight.w700, color: scheme.onSurface),
         ),
         const SizedBox(height: 6),
         Text(
-          '文件直接压缩为 .zst，文件夹会打包为 .tar.zst',
+          l10n.compressEmptyBody,
           textAlign: TextAlign.center,
           style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant, height: 1.45),
         ),
@@ -281,7 +286,7 @@ class _CompressTabState extends State<CompressTab> {
               child: FilledButton.tonalIcon(
                 onPressed: _picking ? null : _pickFiles,
                 icon: const SymIcon(Symbols.note_add_rounded, size: 20),
-                label: const Text('选择文件'),
+                label: Text(l10n.compressChooseFiles),
               ),
             ),
             const SizedBox(width: 10),
@@ -289,7 +294,7 @@ class _CompressTabState extends State<CompressTab> {
               child: FilledButton.tonalIcon(
                 onPressed: _picking ? null : _pickFolder,
                 icon: const SymIcon(Symbols.folder_open_rounded, size: 20),
-                label: const Text('选择文件夹'),
+                label: Text(l10n.compressChooseFolder),
               ),
             ),
           ],
@@ -299,6 +304,7 @@ class _CompressTabState extends State<CompressTab> {
   }
 
   Widget _buildQueueList(ThemeData theme, ColorScheme scheme) {
+    final l10n = context.l10n;
     final visible = _showAll ? _items : _items.take(6).toList(growable: false);
     final singleFile = _items.length == 1 && !_items.first.isDirectory;
     return Column(
@@ -308,7 +314,7 @@ class _CompressTabState extends State<CompressTab> {
           children: [
             Expanded(
               child: Text(
-                '待压缩内容',
+                l10n.compressQueueTitle,
                 style: theme.textTheme.titleMediumEmphasized!.copyWith(
                   fontWeight: FontWeight.w700,
                   color: scheme.onSurface,
@@ -316,13 +322,13 @@ class _CompressTabState extends State<CompressTab> {
               ),
             ),
             Text(
-              '${_items.length} 项',
+              l10n.compressItemCount(_items.length),
               style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant, fontWeight: FontWeight.w600),
             ),
             TextButton(
               onPressed: _clearAll,
               style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
-              child: const Text('清空'),
+              child: Text(l10n.commonClear),
             ),
           ],
         ),
@@ -334,7 +340,7 @@ class _CompressTabState extends State<CompressTab> {
             child: TextButton.icon(
               onPressed: () => setState(() => _showAll = !_showAll),
               icon: SymIcon(_showAll ? Symbols.expand_less_rounded : Symbols.expand_more_rounded, size: 18),
-              label: Text(_showAll ? '收起' : '展开全部 ${_items.length} 项'),
+              label: Text(_showAll ? l10n.compressCollapse : l10n.compressExpandAll(_items.length)),
             ),
           ),
         const SizedBox(height: 8),
@@ -345,12 +351,12 @@ class _CompressTabState extends State<CompressTab> {
             OutlinedButton.icon(
               onPressed: _picking ? null : _pickFiles,
               icon: const SymIcon(Symbols.note_add_rounded, size: 18),
-              label: const Text('添加文件'),
+              label: Text(l10n.compressAddFiles),
             ),
             OutlinedButton.icon(
               onPressed: _picking ? null : _pickFolder,
               icon: const SymIcon(Symbols.folder_open_rounded, size: 18),
-              label: const Text('添加文件夹'),
+              label: Text(l10n.compressAddFolder),
             ),
           ],
         ),
@@ -365,7 +371,7 @@ class _CompressTabState extends State<CompressTab> {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                singleFile ? '将直接压缩为单个 .zst 文件' : '将打包为 TAR 归档并使用 Zstandard 压缩',
+                singleFile ? l10n.compressSingleFileHint : l10n.compressArchiveHint,
                 style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant, height: 1.4),
               ),
             ),
@@ -376,6 +382,7 @@ class _CompressTabState extends State<CompressTab> {
   }
 
   Widget _buildItemRow(PickedItem item, ThemeData theme, ColorScheme scheme) {
+    final l10n = context.l10n;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
@@ -399,7 +406,7 @@ class _CompressTabState extends State<CompressTab> {
                 ),
                 const SizedBox(height: 1),
                 Text(
-                  item.isDirectory ? '文件夹' : formatBytes(item.size),
+                  item.isDirectory ? l10n.commonFolder : formatBytes(item.size),
                   style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
                 ),
               ],
@@ -408,7 +415,7 @@ class _CompressTabState extends State<CompressTab> {
           IconButton(
             onPressed: () => _removeItem(item),
             icon: const SymIcon(Symbols.close_rounded, size: 20),
-            tooltip: '移除',
+            tooltip: l10n.commonRemove,
           ),
         ],
       ),
@@ -416,13 +423,14 @@ class _CompressTabState extends State<CompressTab> {
   }
 
   Widget _buildLevelCard(ThemeData theme, ColorScheme scheme) {
+    final l10n = context.l10n;
     return M3Card(
       padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            '压缩等级',
+            l10n.compressLevelTitle,
             style: theme.textTheme.labelLarge?.copyWith(color: scheme.onSurfaceVariant, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 4),
@@ -441,7 +449,7 @@ class _CompressTabState extends State<CompressTab> {
               Padding(
                 padding: const EdgeInsets.only(bottom: 4),
                 child: Text(
-                  _options.levelLabel,
+                  l10n.levelName(_options.level),
                   style: theme.textTheme.titleMediumEmphasized!.copyWith(
                     fontWeight: FontWeight.w700,
                     color: scheme.primary,
@@ -456,7 +464,7 @@ class _CompressTabState extends State<CompressTab> {
             min: 1,
             max: 22,
             divisions: 21,
-            label: '等级 ${_options.level}',
+            label: l10n.compressLevelSliderLabel(_options.level),
             onChanged: (v) => setState(() => _options = _options.copyWith(level: v.round())),
           ),
           const SizedBox(height: 2),
@@ -467,7 +475,7 @@ class _CompressTabState extends State<CompressTab> {
               for (final preset in kLevelPresets)
                 ChoiceChip(
                   avatar: SymIcon(preset.icon, size: 17),
-                  label: Text(preset.label),
+                  label: Text(l10n.levelPresetName(preset.level)),
                   selected: _options.level == preset.level,
                   onSelected: (_) => setState(() => _options = _options.copyWith(level: preset.level)),
                 ),
@@ -475,14 +483,14 @@ class _CompressTabState extends State<CompressTab> {
           ),
           const SizedBox(height: 10),
           Text(
-            '等级 1–22，越高体积越小、耗时越长。',
+            l10n.compressLevelHint,
             style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant, height: 1.4),
           ),
           if (_options.isHighLevel) ...[
             const SizedBox(height: 10),
             InfoBanner(
               icon: Symbols.warning_rounded,
-              text: '等级 19 以上会显著变慢并占用更多内存，建议仅用于大文件。',
+              text: l10n.compressHighLevelWarning,
               background: scheme.errorContainer,
               foreground: scheme.onErrorContainer,
             ),
@@ -493,6 +501,7 @@ class _CompressTabState extends State<CompressTab> {
   }
 
   Widget _buildOptionsCard(ThemeData theme, ColorScheme scheme, SettingsController settings) {
+    final l10n = context.l10n;
     return M3Card(
       padding: const EdgeInsets.fromLTRB(20, 14, 20, 18),
       child: Column(
@@ -502,7 +511,7 @@ class _CompressTabState extends State<CompressTab> {
             children: [
               Expanded(
                 child: Text(
-                  '压缩选项',
+                  l10n.compressOptionsTitle,
                   style: theme.textTheme.titleMediumEmphasized!.copyWith(
                     fontWeight: FontWeight.w700,
                     color: scheme.onSurface,
@@ -512,7 +521,7 @@ class _CompressTabState extends State<CompressTab> {
               TextButton.icon(
                 onPressed: _openAdvanced,
                 icon: const SymIcon(Symbols.tune_rounded, size: 18),
-                label: const Text('高级参数'),
+                label: Text(l10n.compressAdvanced),
               ),
             ],
           ),
@@ -521,21 +530,21 @@ class _CompressTabState extends State<CompressTab> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              TonePill(dense: true, icon: Symbols.verified_rounded, label: '校验和${_options.checksum ? '开' : '关'}'),
-              TonePill(dense: true, icon: Symbols.memory_rounded, label: '线程 ${_options.threads}'),
-              if (_options.ldm) const TonePill(dense: true, icon: Symbols.layers_rounded, label: 'LDM 开'),
+              TonePill(dense: true, icon: Symbols.verified_rounded, label: _options.checksum ? l10n.commonChecksumOn : l10n.commonChecksumOff),
+              TonePill(dense: true, icon: Symbols.memory_rounded, label: l10n.advThreadsValue(_options.threads)),
+              if (_options.ldm) TonePill(dense: true, icon: Symbols.layers_rounded, label: l10n.commonLdm),
               if (_options.strategy != 0)
-                TonePill(dense: true, icon: Symbols.speed_rounded, label: '策略 ${_options.strategyLabel}'),
+                TonePill(dense: true, icon: Symbols.speed_rounded, label: l10n.compressStrategyPill(l10n.strategyName(_options.strategy))),
               if (_options.windowLog > 0)
-                TonePill(dense: true, icon: Symbols.aspect_ratio_rounded, label: '窗口 ${_options.windowLog}'),
-              if (_options.hasDictionary) const TonePill(dense: true, icon: Symbols.menu_book_rounded, label: '字典'),
+                TonePill(dense: true, icon: Symbols.aspect_ratio_rounded, label: l10n.compressWindowPill(_options.windowLog)),
+              if (_options.hasDictionary) TonePill(dense: true, icon: Symbols.menu_book_rounded, label: l10n.commonDictionary),
             ],
           ),
           const SizedBox(height: 16),
           TextField(
             controller: _outputNameController,
             textInputAction: TextInputAction.done,
-            decoration: const InputDecoration(labelText: '输出文件名', prefixIcon: SymIcon(Symbols.folder_zip_rounded)),
+            decoration: InputDecoration(labelText: l10n.compressOutputName, prefixIcon: const SymIcon(Symbols.folder_zip_rounded)),
             onChanged: (_) => _nameEdited = true,
           ),
           const SizedBox(height: 14),
@@ -543,8 +552,8 @@ class _CompressTabState extends State<CompressTab> {
             animation: settings,
             builder: (context, _) {
               return DestinationRow(
-                label: '保存到',
-                value: settings.outputDisplayName,
+                label: l10n.compressSaveTo,
+                value: settings.outputDisplayName(l10n),
                 onChange: _chooseOutput,
                 onReset: settings.outputTreeUri != null ? _resetOutput : null,
               );
@@ -559,7 +568,7 @@ class _CompressTabState extends State<CompressTab> {
     return FilledButton.icon(
       onPressed: _startCompression,
       icon: const SymIcon(Symbols.compress_rounded, size: 22),
-      label: const Text('开始压缩'),
+      label: Text(context.l10n.compressStart),
       style: FilledButton.styleFrom(
         minimumSize: const Size.fromHeight(kPinnedActionHeight),
         shape: const StadiumBorder(),
@@ -574,7 +583,13 @@ class _CompressTabState extends State<CompressTab> {
       children: [
         SymIcon(Symbols.lock_rounded, size: 15, color: scheme.onSurfaceVariant),
         const SizedBox(width: 6),
-        Text('全部在本机处理，不联网、不上传文件', style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+        Flexible(
+          child: Text(
+            context.l10n.compressPrivacyNote,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+          ),
+        ),
       ],
     );
   }

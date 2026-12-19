@@ -7,6 +7,7 @@ import '../theme/app_theme.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../core/formatters.dart';
+import '../l10n/l10n.dart';
 import '../models/models.dart';
 import '../services/app_scope.dart';
 import '../services/native_service.dart';
@@ -51,14 +52,15 @@ class _AppearanceTabState extends State<AppearanceTab> {
       if (result == null) return;
       final path = result['path'] as String?;
       if (path == null || path.isEmpty) {
-        _toast('无法读取所选图片');
+        _toast(context.l10n.appearanceImageUnreadable);
         return;
       }
       final ok = await settings.setBackgroundImage(path);
       if (!mounted) return;
-      _toast(ok ? '已应用背景图，并按 Monet 自动取色' : '已应用背景图，但未能提取主题色');
+      final l10n = context.l10n;
+      _toast(ok ? l10n.appearanceBgApplied : l10n.appearanceBgAppliedNoColor);
     } on NativeException catch (e) {
-      _toast(e.message);
+      _toast(localizeNativeError(context.l10n, e.message));
     } finally {
       if (mounted) setState(() => _pickingBackground = false);
     }
@@ -66,17 +68,17 @@ class _AppearanceTabState extends State<AppearanceTab> {
 
   Future<void> _removeBackground(SettingsController settings) async {
     await settings.removeBackgroundImage();
-    if (mounted) _toast('已移除背景图');
+    if (mounted) _toast(context.l10n.appearanceBgRemoved);
   }
 
   Future<void> _refreshMonet(SettingsController settings) async {
     if (!settings.hasBackgroundImage) {
-      _toast('请先选择一张背景图');
+      _toast(context.l10n.appearancePickBgFirst);
       return;
     }
     final ok = await settings.refreshMonet();
     if (!mounted) return;
-    _toast(ok ? '已从背景图重新取色' : '未能从背景图中提取主题色');
+    _toast(ok ? context.l10n.appearanceRecolored : context.l10n.appearanceExtractFailed);
   }
 
   Future<void> _selectSource(SettingsController settings, DynamicSchemesScope dynamicScope, ColorSource source) async {
@@ -84,20 +86,20 @@ class _AppearanceTabState extends State<AppearanceTab> {
     switch (source) {
       case ColorSource.dynamic:
         if (!dynamicScope.supported) {
-          _toast('当前设备不支持系统动态取色（需要 Android 12 及以上）');
+          _toast(context.l10n.appearanceDynamicUnsupported);
           return;
         }
         await settings.setColorSource(source);
       case ColorSource.monet:
         if (!settings.hasBackgroundImage) {
-          _toast('请先选择一张背景图，Monet 会从图中提取主题色');
+          _toast(context.l10n.appearancePickBgForMonet);
           return;
         }
         if (!settings.hasMonet) {
           final ok = await settings.refreshMonet();
           if (!mounted) return;
           if (!ok) {
-            _toast('未能从背景图中提取主题色');
+            _toast(context.l10n.appearanceExtractFailed);
             return;
           }
         }
@@ -108,22 +110,23 @@ class _AppearanceTabState extends State<AppearanceTab> {
   }
 
   Future<void> _confirmReset(SettingsController settings) async {
+    final l10n = context.l10n;
     final ok = await showDialog<bool>(
       context: context,
       barrierColor: appModalBarrierColor(context),
       builder: (ctx) => AlertDialog(
         icon: const SymIcon(Symbols.restart_alt_rounded, size: 28),
-        title: const Text('恢复默认外观？'),
-        content: const Text('会移除背景图，并恢复预设配色、默认模糊与深色模式跟随系统。'),
+        title: Text(l10n.appearanceResetTitle),
+        content: Text(l10n.appearanceResetBody),
         actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('取消')),
-          FilledButton(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('恢复')),
+          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(l10n.commonCancel)),
+          FilledButton(onPressed: () => Navigator.of(ctx).pop(true), child: Text(l10n.appearanceReset)),
         ],
       ),
     );
     if (ok == true) {
       await settings.resetAppearance();
-      if (mounted) _toast('已恢复默认外观');
+      if (mounted) _toast(l10n.appearanceRestored);
     }
   }
 
@@ -137,36 +140,41 @@ class _AppearanceTabState extends State<AppearanceTab> {
       builder: (context, _) {
         final theme = Theme.of(context);
         final scheme = theme.colorScheme;
+        final l10n = context.l10n;
         return SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(16, 8, 16, 126 + MediaQuery.viewPaddingOf(context).bottom),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               TabHeader(
-                title: '外观与主题',
-                subtitle: '背景图、高斯模糊与 Monet 取色',
+                title: l10n.appearanceTitle,
+                subtitle: l10n.appearanceSubtitle,
                 trailing: IconButton.filledTonal(
                   onPressed: () => _confirmReset(settings),
                   icon: const SymIcon(Symbols.restart_alt_rounded, size: 22),
-                  tooltip: '恢复默认外观',
+                  tooltip: l10n.appearanceReset,
                 ),
               ),
               const SizedBox(height: 18),
               _buildPreviewCard(settings, theme, scheme),
               const SizedBox(height: 24),
-              const SectionHeader(title: '背景图', subtitle: '自定义背景与实时高斯模糊'),
+              SectionHeader(title: l10n.appearanceSectionBackground, subtitle: l10n.appearanceSectionBackgroundSub),
               const SizedBox(height: 10),
               _buildBackgroundCard(settings, theme, scheme),
               const SizedBox(height: 24),
-              const SectionHeader(title: '主题颜色', subtitle: '从背景图提取 Monet 配色，或选择预设与系统动态色'),
+              SectionHeader(title: l10n.appearanceSectionColor, subtitle: l10n.appearanceSectionColorSub),
               const SizedBox(height: 10),
               _buildColorCard(settings, dynamicScope, theme, scheme),
               const SizedBox(height: 24),
-              const SectionHeader(title: '深色模式', subtitle: '浅色、深色或跟随系统'),
+              SectionHeader(title: l10n.appearanceSectionDark, subtitle: l10n.appearanceSectionDarkSub),
               const SizedBox(height: 10),
               _buildDarkModeCard(settings, theme, scheme),
               const SizedBox(height: 24),
-              const SectionHeader(title: '关于', subtitle: '引擎版本与应用信息'),
+              SectionHeader(title: l10n.appearanceSectionLanguage, subtitle: l10n.appearanceSectionLanguageSub),
+              const SizedBox(height: 10),
+              _buildLanguageCard(settings, theme, scheme),
+              const SizedBox(height: 24),
+              SectionHeader(title: l10n.appearanceSectionAbout, subtitle: l10n.appearanceSectionAboutSub),
               const SizedBox(height: 10),
               _buildAboutCard(theme, scheme),
             ],
@@ -177,6 +185,7 @@ class _AppearanceTabState extends State<AppearanceTab> {
   }
 
   Widget _buildPreviewCard(SettingsController settings, ThemeData theme, ColorScheme scheme) {
+    final l10n = context.l10n;
     final hasBg = settings.hasBackgroundImage;
     final content = Padding(
       padding: const EdgeInsets.all(18),
@@ -204,15 +213,15 @@ class _AppearanceTabState extends State<AppearanceTab> {
               TonePill(
                 dense: true,
                 icon: _sourceIcon(settings.colorSource),
-                label: settings.colorSource.label,
+                label: l10n.colorSourceName(settings.colorSource),
                 background: scheme.surfaceContainerHigh,
                 foreground: scheme.onSurface,
               ),
             ],
           ),
-          const Spacer(),
+          const SizedBox(height: 16),
           Text(
-            '实时预览',
+            l10n.appearancePreviewLive,
             style: theme.textTheme.headlineSmallEmphasized!.copyWith(
               fontWeight: FontWeight.w700,
               color: scheme.onSurface,
@@ -220,26 +229,32 @@ class _AppearanceTabState extends State<AppearanceTab> {
           ),
           const SizedBox(height: 3),
           Text(
-            '模糊 ${settings.blurSigma.round()} σ · 暗化 ${(settings.dimAmount * 100).round()}% · ${hasBg ? '背景图' : '主题渐变'}',
+            l10n.appearancePreviewMeta(
+              '${settings.blurSigma.round()}',
+              '${(settings.dimAmount * 100).round()}',
+              hasBg ? l10n.appearanceSourceWallpaper : l10n.appearanceSourceGradient,
+            ),
             style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
           ),
           const SizedBox(height: 12),
-          Row(
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
                 decoration: BoxDecoration(color: scheme.primary, borderRadius: BorderRadius.circular(999)),
                 child: Text(
-                  '示例按钮',
+                  l10n.appearanceSampleButton,
                   style: theme.textTheme.labelLarge?.copyWith(color: scheme.onPrimary, fontWeight: FontWeight.w700),
                 ),
               ),
-              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
                 decoration: BoxDecoration(color: scheme.secondaryContainer, borderRadius: BorderRadius.circular(999)),
                 child: Text(
-                  '次要操作',
+                  l10n.appearanceSecondaryAction,
                   style: theme.textTheme.labelLarge?.copyWith(
                     color: scheme.onSecondaryContainer,
                     fontWeight: FontWeight.w600,
@@ -254,8 +269,8 @@ class _AppearanceTabState extends State<AppearanceTab> {
     final isDark = scheme.brightness == Brightness.dark;
     return ClipRRect(
       borderRadius: BorderRadius.circular(28),
-      child: SizedBox(
-        height: 200,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 200),
         child: hasBg
             ? AppBackground(settings: settings, child: content)
             : DecoratedBox(
@@ -287,6 +302,7 @@ class _AppearanceTabState extends State<AppearanceTab> {
   }
 
   Widget _buildBackgroundCard(SettingsController settings, ThemeData theme, ColorScheme scheme) {
+    final l10n = context.l10n;
     final hasBg = settings.hasBackgroundImage;
     final processing = _pickingBackground || settings.isExtracting;
     final path = settings.backgroundPath;
@@ -321,7 +337,7 @@ class _AppearanceTabState extends State<AppearanceTab> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '已应用自定义背景',
+                        l10n.appearanceBgAppliedTitle,
                         style: theme.textTheme.labelLarge?.copyWith(
                           color: scheme.onSurface,
                           fontWeight: FontWeight.w800,
@@ -329,7 +345,7 @@ class _AppearanceTabState extends State<AppearanceTab> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        '背景图已复制到应用私有目录，模糊与暗化实时渲染',
+                        l10n.appearanceBgAppliedDesc,
                         style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant, height: 1.4),
                       ),
                     ],
@@ -352,14 +368,14 @@ class _AppearanceTabState extends State<AppearanceTab> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '未选择背景图',
+                        l10n.appearanceBgNoneTitle,
                         style: theme.textTheme.titleSmallEmphasized!.copyWith(
                           fontWeight: FontWeight.w800,
                           color: scheme.onSurface,
                         ),
                       ),
                       const SizedBox(height: 2),
-                      Text('默认使用主题色渐变背景', style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+                      Text(l10n.appearanceBgNoneDesc, style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
                     ],
                   ),
                 ),
@@ -373,13 +389,13 @@ class _AppearanceTabState extends State<AppearanceTab> {
               FilledButton.tonalIcon(
                 onPressed: processing ? null : () => _pickBackground(settings),
                 icon: SymIcon(hasBg ? Symbols.add_photo_alternate_rounded : Symbols.photo_library_rounded, size: 20),
-                label: Text(hasBg ? '更换图片' : '选择图片'),
+                label: Text(hasBg ? l10n.appearanceChangeImage : l10n.appearanceChooseImage),
               ),
               if (hasBg)
                 OutlinedButton.icon(
                   onPressed: processing ? null : () => _removeBackground(settings),
                   icon: const SymIcon(Symbols.delete_rounded, size: 18),
-                  label: const Text('移除背景'),
+                  label: Text(l10n.appearanceRemoveBg),
                 ),
             ],
           ),
@@ -394,7 +410,7 @@ class _AppearanceTabState extends State<AppearanceTab> {
                 ),
                 const SizedBox(width: 10),
                 Text(
-                  '正在处理图片并提取主题色…',
+                  l10n.appearanceProcessing,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: scheme.onSurfaceVariant,
                     fontWeight: FontWeight.w600,
@@ -415,9 +431,9 @@ class _AppearanceTabState extends State<AppearanceTab> {
                       const Divider(height: 1),
                       const SizedBox(height: 8),
                       LabeledSlider(
-                        label: '高斯模糊',
+                        label: l10n.appearanceBlur,
                         valueLabel: '${settings.blurSigma.round()} σ',
-                        description: '实时模糊背景图，0 为关闭',
+                        description: l10n.appearanceBlurDesc,
                         value: settings.blurSigma,
                         min: 0,
                         max: 40,
@@ -426,9 +442,9 @@ class _AppearanceTabState extends State<AppearanceTab> {
                         onChangeEnd: (_) => settings.commitBackgroundEffects(),
                       ),
                       LabeledSlider(
-                        label: '暗化遮罩',
+                        label: l10n.appearanceDim,
                         valueLabel: '${(settings.dimAmount * 100).round()}%',
-                        description: '压暗背景，让文字与卡片更清晰',
+                        description: l10n.appearanceDimDesc,
                         value: settings.dimAmount,
                         min: 0,
                         max: 0.75,
@@ -439,7 +455,7 @@ class _AppearanceTabState extends State<AppearanceTab> {
                     ],
                   )
                 : Text(
-                    '选择背景图后可以调节高斯模糊与暗化。',
+                    l10n.appearanceBlurHint,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: scheme.onSurfaceVariant,
                       fontWeight: FontWeight.w500,
@@ -457,6 +473,7 @@ class _AppearanceTabState extends State<AppearanceTab> {
     ThemeData theme,
     ColorScheme scheme,
   ) {
+    final l10n = context.l10n;
     final source = settings.colorSource;
     final dynamicSupported = dynamicScope.supported;
     final effectiveSource = source == ColorSource.dynamic && !dynamicSupported ? ColorSource.preset : source;
@@ -476,9 +493,9 @@ class _AppearanceTabState extends State<AppearanceTab> {
         children: [
           SegmentedButton<ColorSource>(
             segments: [
-              const ButtonSegment(value: ColorSource.monet, label: Text('背景取色')),
-              const ButtonSegment(value: ColorSource.preset, label: Text('预设色')),
-              ButtonSegment(value: ColorSource.dynamic, label: const Text('系统动态'), enabled: dynamicSupported),
+              ButtonSegment(value: ColorSource.monet, label: Text(l10n.colorSourceMonet)),
+              ButtonSegment(value: ColorSource.preset, label: Text(l10n.colorSourcePreset)),
+              ButtonSegment(value: ColorSource.dynamic, label: Text(l10n.colorSourceDynamic), enabled: dynamicSupported),
             ],
             selected: {effectiveSource},
             onSelectionChanged: (selection) => _selectSource(settings, dynamicScope, selection.first),
@@ -487,7 +504,7 @@ class _AppearanceTabState extends State<AppearanceTab> {
           ),
           const SizedBox(height: 10),
           Text(
-            effectiveSource.description,
+            l10n.colorSourceDesc(effectiveSource),
             style: theme.textTheme.bodySmall?.copyWith(
               color: scheme.onSurfaceVariant,
               height: 1.4,
@@ -498,7 +515,7 @@ class _AppearanceTabState extends State<AppearanceTab> {
             Padding(
               padding: const EdgeInsets.only(top: 4),
               child: Text(
-                '系统动态取色需要 Android 12 及以上版本。',
+                l10n.appearanceDynamicNote,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: scheme.onSurfaceVariant.withValues(alpha: 0.8),
                   fontWeight: FontWeight.w500,
@@ -513,15 +530,15 @@ class _AppearanceTabState extends State<AppearanceTab> {
           else if (effectiveSource == ColorSource.monet)
             _buildMonetSection(settings, theme, scheme)
           else
-            const InfoBanner(
+            InfoBanner(
               icon: Symbols.auto_awesome_rounded,
-              text: '当前配色由系统壁纸动态取色提供（Android 12+ Material You）。选择「背景取色」或「预设色」可自定义风格与对比度。',
+              text: l10n.appearanceDynamicBanner,
             ),
           const SizedBox(height: 16),
           const Divider(height: 1),
           const SizedBox(height: 14),
           Text(
-            '配色风格',
+            l10n.appearanceColorStyle,
             style: theme.textTheme.labelLarge?.copyWith(color: scheme.onSurfaceVariant, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 8),
@@ -531,7 +548,7 @@ class _AppearanceTabState extends State<AppearanceTab> {
             children: [
               for (final option in kSchemeVariants)
                 ChoiceChip(
-                  label: Text(option.label),
+                  label: Text(l10n.variantName(option.variant)),
                   selected: settings.schemeVariant == option.variant,
                   onSelected: styleDisabled ? null : (_) => settings.setSchemeVariant(option.variant),
                 ),
@@ -539,7 +556,7 @@ class _AppearanceTabState extends State<AppearanceTab> {
           ),
           const SizedBox(height: 8),
           Text(
-            styleDisabled ? '系统动态取色下，配色风格与对比度由系统决定。' : settings.variantOption.description,
+            styleDisabled ? l10n.appearanceStyleDisabledNote : l10n.variantDesc(settings.schemeVariant),
             style: theme.textTheme.bodySmall?.copyWith(
               color: scheme.onSurfaceVariant,
               height: 1.4,
@@ -548,7 +565,7 @@ class _AppearanceTabState extends State<AppearanceTab> {
           ),
           const SizedBox(height: 14),
           Text(
-            '对比度',
+            l10n.appearanceContrast,
             style: theme.textTheme.labelLarge?.copyWith(color: scheme.onSurfaceVariant, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 8),
@@ -558,7 +575,7 @@ class _AppearanceTabState extends State<AppearanceTab> {
               ignoring: styleDisabled,
               child: SegmentedButton<double>(
                 segments: [
-                  for (final option in kContrastOptions) ButtonSegment(value: option.value, label: Text(option.label)),
+                  for (final option in kContrastOptions) ButtonSegment(value: option.value, label: Text(l10n.contrastName(option.value))),
                 ],
                 selected: {contrast},
                 onSelectionChanged: (selection) => settings.setContrastLevel(selection.first),
@@ -573,11 +590,12 @@ class _AppearanceTabState extends State<AppearanceTab> {
   }
 
   Widget _buildPresetGrid(SettingsController settings, ThemeData theme, ColorScheme scheme) {
+    final l10n = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          '预设种子色',
+          l10n.appearancePresetSeed,
           style: theme.textTheme.labelLarge?.copyWith(color: scheme.onSurfaceVariant, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 12),
@@ -595,6 +613,7 @@ class _AppearanceTabState extends State<AppearanceTab> {
                     width: itemWidth,
                     child: _PresetTile(
                       preset: kSeedPresets[i],
+                      label: l10n.seedName(i),
                       selected: settings.colorSource == ColorSource.preset && settings.presetIndex == i,
                       onTap: () => settings.setPresetIndex(i),
                       theme: theme,
@@ -610,6 +629,7 @@ class _AppearanceTabState extends State<AppearanceTab> {
   }
 
   Widget _buildMonetSection(SettingsController settings, ThemeData theme, ColorScheme scheme) {
+    final l10n = context.l10n;
     final colors = settings.monetColors;
     final extracting = settings.isExtracting;
     return Column(
@@ -622,7 +642,7 @@ class _AppearanceTabState extends State<AppearanceTab> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Monet 主题色',
+                    l10n.appearanceMonetTitle,
                     style: theme.textTheme.labelLarge?.copyWith(
                       color: scheme.onSurfaceVariant,
                       fontWeight: FontWeight.w700,
@@ -631,8 +651,8 @@ class _AppearanceTabState extends State<AppearanceTab> {
                   const SizedBox(height: 2),
                   Text(
                     settings.hasMonet
-                        ? '种子色 ${hexColor(settings.monetSeed ?? scheme.primary)} · 从背景图自动提取'
-                        : '还没有从背景图中提取配色',
+                        ? l10n.appearanceMonetSeed(hexColor(settings.monetSeed ?? scheme.primary))
+                        : l10n.appearanceMonetNone,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: scheme.onSurfaceVariant,
                       fontWeight: FontWeight.w500,
@@ -650,7 +670,7 @@ class _AppearanceTabState extends State<AppearanceTab> {
                       child: CircularProgressIndicator(strokeWidth: 2, color: scheme.primary),
                     )
                   : const SymIcon(Symbols.refresh_rounded, size: 18),
-              label: Text(extracting ? '取色中' : '重新取色'),
+              label: Text(extracting ? l10n.appearanceExtracting : l10n.appearanceRecolor),
             ),
           ],
         ),
@@ -678,7 +698,7 @@ class _AppearanceTabState extends State<AppearanceTab> {
           const SizedBox(height: 12),
           InfoBanner(
             icon: Symbols.colorize_rounded,
-            text: settings.hasBackgroundImage ? '点击「重新取色」从背景图中提取主题色。' : '先选择一张背景图，Monet 会从图中自动取色。',
+            text: settings.hasBackgroundImage ? l10n.appearanceMonetHintRefresh : l10n.appearanceMonetHintPick,
           ),
         ],
       ],
@@ -686,13 +706,14 @@ class _AppearanceTabState extends State<AppearanceTab> {
   }
 
   Widget _buildDarkModeCard(SettingsController settings, ThemeData theme, ColorScheme scheme) {
+    final l10n = context.l10n;
     return M3Card(
       padding: const EdgeInsets.all(18),
       child: SegmentedButton<ThemeMode>(
-        segments: const [
-          ButtonSegment(value: ThemeMode.system, label: Text('跟随系统')),
-          ButtonSegment(value: ThemeMode.light, label: Text('浅色')),
-          ButtonSegment(value: ThemeMode.dark, label: Text('深色')),
+        segments: [
+          ButtonSegment(value: ThemeMode.system, label: Text(l10n.appearanceThemeSystem)),
+          ButtonSegment(value: ThemeMode.light, label: Text(l10n.appearanceThemeLight)),
+          ButtonSegment(value: ThemeMode.dark, label: Text(l10n.appearanceThemeDark)),
         ],
         selected: {settings.themeMode},
         onSelectionChanged: (selection) => settings.setThemeMode(selection.first),
@@ -706,23 +727,51 @@ class _AppearanceTabState extends State<AppearanceTab> {
     );
   }
 
+  Widget _buildLanguageCard(SettingsController settings, ThemeData theme, ColorScheme scheme) {
+    final l10n = context.l10n;
+    final options = <(String?, String)>[
+      (null, l10n.appearanceLangSystem),
+      ('zh', l10n.appearanceLangChinese),
+      ('en', l10n.appearanceLangEnglish),
+      ('ja', l10n.appearanceLangJapanese),
+      ('ko', l10n.appearanceLangKorean),
+    ];
+    return M3Card(
+      padding: const EdgeInsets.all(18),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final option in options)
+            ChoiceChip(
+              avatar: option.$1 == null ? const SymIcon(Symbols.language_rounded, size: 18) : null,
+              label: Text(option.$2),
+              selected: settings.languageCode == option.$1,
+              onSelected: (_) => settings.setLanguageCode(option.$1),
+            ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildAboutCard(ThemeData theme, ColorScheme scheme) {
+    final l10n = context.l10n;
     return M3Card(
       padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _AboutRow(icon: Symbols.grid_view_rounded, label: '应用', value: 'Zstify 1.0.4', theme: theme, scheme: scheme),
+          _AboutRow(icon: Symbols.grid_view_rounded, label: l10n.appearanceAboutApp, value: 'Zstify 1.0.4', theme: theme, scheme: scheme),
           _AboutRow(
             icon: Symbols.compress_rounded,
-            label: '压缩引擎',
+            label: l10n.appearanceAboutEngine,
             value: 'Zstandard ${_zstdVersion ?? '1.6.0'}',
             theme: theme,
             scheme: scheme,
           ),
           _AboutRow(
             icon: Symbols.palette_rounded,
-            label: '界面',
+            label: l10n.appearanceAboutUi,
             value: 'Material 3 Expressive',
             theme: theme,
             scheme: scheme,
@@ -737,7 +786,7 @@ class _AppearanceTabState extends State<AppearanceTab> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  '全部压缩与解压均在本机完成，不联网、不上传文件。',
+                  l10n.appearancePrivacy,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: scheme.onSurfaceVariant,
                     height: 1.45,
@@ -752,9 +801,9 @@ class _AppearanceTabState extends State<AppearanceTab> {
             alignment: Alignment.centerLeft,
             child: TextButton.icon(
               onPressed: () =>
-                  showLicensePage(context: context, applicationName: 'Zstify', applicationVersion: '1.0.3'),
+                  showLicensePage(context: context, applicationName: 'Zstify', applicationVersion: '1.0.4'),
               icon: const SymIcon(Symbols.description_rounded, size: 18),
-              label: const Text('开源许可'),
+              label: Text(l10n.appearanceLicenses),
             ),
           ),
         ],
@@ -766,6 +815,7 @@ class _AppearanceTabState extends State<AppearanceTab> {
 class _PresetTile extends StatelessWidget {
   const _PresetTile({
     required this.preset,
+    required this.label,
     required this.selected,
     required this.onTap,
     required this.theme,
@@ -773,6 +823,7 @@ class _PresetTile extends StatelessWidget {
   });
 
   final SeedPreset preset;
+  final String label;
   final bool selected;
   final VoidCallback onTap;
   final ThemeData theme;
@@ -813,7 +864,7 @@ class _PresetTile extends StatelessWidget {
             ),
             const SizedBox(height: 7),
             Text(
-              preset.name,
+              label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.labelSmall?.copyWith(
